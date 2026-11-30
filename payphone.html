@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="the internet payphone">
+  <meta name="twitter:description" content="dial a number, press star, and get connected somewhere on jakeweber.net.">
+  <meta name="og:description" content="dial a number, press star, and get connected somewhere on jakeweber.net.">
+  <link rel="shortcut icon" type="image/x-icon" href="images/shortcut.png">
+  <title>internet payphone — jake weber</title>
+  <!-- the payphone is its own little world, so it carries its own styles
+       rather than borrowing styleNew.css. paths are relative, not
+       root-relative, so the page still works opened straight off disk -->
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100dvh;
+    }
+
+    body {
+      background: #f3f3f3;
+      color: #0b0b0b;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    .site-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 12px 16px 0;
+    }
+
+    .site-header a {
+      color: inherit;
+      text-decoration: none;
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: -1.1px;
+      white-space: nowrap;
+    }
+
+    .site-header a span {
+      color: transparent;
+      -webkit-text-stroke: 1.2px #0b0b0b;
+    }
+
+    .site-header p {
+      margin: 0;
+      font-size: 13px;
+      color: #6b6b6b;
+      text-align: right;
+    }
+
+    .site-header p a.launched {
+      font-size: 12px;
+      letter-spacing: 0;
+      color: #6b6b6b;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .site-header p a.launched:hover {
+      color: #0b0b0b;
+    }
+
+    /* ---------- the street corner ---------- */
+
+    .corner {
+      --booth-h: min(80dvh, 720px);
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) auto;
+      grid-template-areas: "book booth";
+      justify-content: center;
+      align-items: center;
+      gap: clamp(32px, 7vw, 120px);
+      padding: 16px clamp(16px, 6vw, 80px) 32px 16px;
+      min-height: calc(100dvh - 52px);
+    }
+
+    /* ---------- the booth ---------- */
+
+    .booth {
+      grid-area: booth;
+      position: relative;
+      height: var(--booth-h);
+      aspect-ratio: 252 / 540;
+      container-type: inline-size;
+      /* the handset hangs about 40% of the booth's width past its edge */
+      margin-right: calc(var(--booth-h) * 252 / 540 * 0.42);
+    }
+
+    .booth-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      /* no drop shadow: blurred out under the shelf and post it read as a
+         grey smudge rather than a shadow */
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* the faceplate is mounted in front of the booth's opening, the way the
+       chrome on a real one is bolted on over the hood */
+    .faceplate {
+      position: absolute;
+      left: 16.3%;
+      width: 68%;
+      top: 19%;
+      height: 56%;
+      container-type: inline-size;
+      display: grid;
+      grid-template-columns: 1fr 16%;
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-areas:
+        "lcd lcd"
+        "plate coin"
+        "keys keys"
+        "foot foot";
+      gap: 4.5cqw;
+      padding: 6cqw;
+      background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
+        linear-gradient(180deg, #4a423b, #332d28);
+      border: 1px solid #8f8f8f;
+      border-bottom: 3.5cqw solid #8a8a8a;
+      border-radius: 2cqw;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .bolt {
+      position: absolute;
+      width: 3.4cqw;
+      height: 3.4cqw;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #eee, #777 60%, #444);
+    }
+
+    .bolt:nth-of-type(1) { top: 1.6cqw; left: 1.6cqw; }
+    .bolt:nth-of-type(2) { top: 1.6cqw; right: 1.6cqw; }
+    .bolt:nth-of-type(3) { bottom: 1.6cqw; left: 1.6cqw; }
+    .bolt:nth-of-type(4) { bottom: 1.6cqw; right: 1.6cqw; }
+
+    .lcd {
+      grid-area: lcd;
+      background: linear-gradient(180deg, #9fae7a, #b7c58f);
+      color: #1e2612;
+      border: 1.6cqw solid #1b1b1b;
+      border-radius: 1.4cqw;
+      padding: 1.8cqw 3cqw;
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .lcd-status {
+      font-size: 6cqw;
+      line-height: 1.3;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0.8;
+      overflow: hidden;
+      text-overflow: clip;
+    }
+
+    .lcd-status.scroll span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee 7s linear infinite;
+    }
+
+    @keyframes marquee {
+      to { transform: translateX(-100%); }
+    }
+
+    .lcd-number {
+      font-size: 10.5cqw;
+      line-height: 1.2;
+      letter-spacing: 0.06em;
+      min-height: 1.2em;
+    }
+
+    .lcd-number .cursor {
+      animation: blink 1s steps(1) infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .plate {
+      grid-area: plate;
+      align-self: start;
+      margin: 0;
+      padding: 2cqw 2.4cqw;
+      list-style: none;
+      background: #e67a00;
+      border: 1.2cqw solid #111;
+      color: #fff;
+      font-weight: bold;
+      font-size: 5cqw;
+      line-height: 1.35;
+      letter-spacing: 0.02em;
+    }
+
+    .plate li::before {
+      content: counter(list-item) " ";
+    }
+
+    .coin {
+      grid-area: coin;
+      align-self: start;
+      position: relative;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    .coin img {
+      display: block;
+      width: 100%;
+      border-radius: 1cqw;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .coin:focus-visible {
+      outline: 2px solid #e67a00;
+      outline-offset: 2px;
+    }
+
+    .quarter {
+      position: absolute;
+      left: 50%;
+      top: -4%;
+      width: 70%;
+      aspect-ratio: 1;
+      margin-left: -35%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fafafa, #b9b9b9 55%, #808080);
+      border: 1px solid #6d6d6d;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .quarter.drop {
+      animation: drop 0.55s ease-in forwards;
+    }
+
+    @keyframes drop {
+      0% { opacity: 1; transform: translateY(-40%) scaleX(1); }
+      60% { opacity: 1; transform: translateY(8%) scaleX(0.18); }
+      100% { opacity: 0; transform: translateY(18%) scaleX(0.05); }
+    }
+
+    .keypad {
+      grid-area: keys;
+      align-self: center;
+      justify-self: center;
+      width: 62%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2.6cqw;
+      padding: 3cqw;
+      background: #a1a1a1;
+      border: 1px solid #fff;
+      border-radius: 1.4cqw;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .key {
+      aspect-ratio: 1.1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid #6f6f6f;
+      border-radius: 1.4cqw;
+      background: linear-gradient(180deg, #f4f4f4, #b9b9b9);
+      box-shadow:
+        inset 0 1px 0 #fff,
+        0 1.4cqw 0 #6e6e6e,
+        0 1.6cqw 2cqw rgba(0, 0, 0, 0.35);
+      color: #1a1a1a;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 60ms, box-shadow 60ms;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .key b {
+      font-size: 7.5cqw;
+      line-height: 1;
+    }
+
+    .key small {
+      font-size: 2.9cqw;
+      line-height: 1;
+      letter-spacing: 0.08em;
+      min-height: 1em;
+      margin-top: 0.4cqw;
+      color: #3d3d3d;
+    }
+
+    .key:hover {
+      background: linear-gradient(180deg, #fff, #c6c6c6);
+    }
+
+    .key.pressed,
+    .key:active {
+      transform: translateY(1.2cqw);
+      box-shadow:
+        inset 0 1px 0 #fff,
+        0 0.2cqw 0 #6e6e6e,
+        0 0.3cqw 0.6cqw rgba(0, 0, 0, 0.35);
+    }
+
+    .key:focus-visible {
+      outline: 2px solid #e67a00;
+      outline-offset: 1px;
+    }
+
+    .key.star b {
+      color: #c4530b;
+    }
+
+    .faceplate-foot {
+      grid-area: foot;
+      margin: 0;
+      text-align: left;  /* the worm is drawn in the right-hand corner */
+      font-size: 3.6cqw;
+      font-weight: bold;
+      letter-spacing: 0.14em;
+      color: #c9c2b8;
+      text-transform: uppercase;
+    }
+
+    /* ---------- stickers and graffiti ----------
+       laid out where they were on the original payphone, in percentages of
+       the booth photo so they stay stuck to the same spot at any size.
+
+       each one is lit and angled for the surface it's on. the front of the
+       booth faces you square on, so the sign sticker and the worm only pick
+       up its light. the shelf is a flat plane tipped away from you, so its
+       scrawl and sticker are laid back on it with rotateX. the left pillar
+       is really the inside wall of the hood, turned edge-on and in shade,
+       so the taxi ad is swung round with rotateY and darkened */
+
+    .sticker {
+      position: absolute;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    /* paper and vinyl sit flat on the metal: a hairline contact shadow,
+       not a floating one */
+    .sticker.pink,
+    .taxi img {
+      filter: drop-shadow(0 0.3cqw 0.25cqw rgba(0, 0, 0, 0.35));
+    }
+
+    /* "THE INTERNET PAY" is slapped across the top corner of the booth: most
+       of it on the front, its top right corner pressed down over the edge
+       onto the roof.
+
+       the photo shows the roof as a thin strip, its front edge 4.5% of the
+       way down (--edge). the sticker is drawn twice at the same spot. one
+       copy sits in .front-face, clipped to below the edge. the other sits
+       in .roof, a plane hinged on that edge and tipped back flat with
+       rotateX, clipped to above it, so the corner that runs past the edge
+       carries on, foreshortened, across the top. everything is in cqw, 1%
+       of the booth's width, so both copies share one set of numbers */
+    .booth {
+      --edge: 9.6cqw;
+    }
+
+    .front-face,
+    .roof {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .front-face {
+      top: var(--edge);
+      height: 30cqw;
+    }
+
+    .roof {
+      top: calc(var(--edge) - 30cqw);
+      height: 30cqw;
+      transform-origin: 50% 100%;
+      transform: perspective(160cqw) rotateX(68deg);
+    }
+
+    .sticker.internet {
+      /* tilted so only the top right corner reaches past the edge */
+      --top: 5.95cqw;
+      width: 28cqw;
+      left: 8.5cqw;
+      rotate: -16deg;
+      container-type: inline-size;
+      filter:
+        drop-shadow(0 0.3cqw 0.25cqw rgba(0, 0, 0, 0.35))
+        saturate(0.85) brightness(0.92) blur(0.2px);
+    }
+
+    .front-face .sticker.internet {
+      top: calc(var(--top) - var(--edge));
+    }
+
+    /* the roof catches the sun full on, so the part up there is brighter,
+       and its shadow falls straight down onto the metal */
+    .roof .sticker.internet {
+      top: calc(var(--top) - var(--edge) + 30cqw);
+      filter: saturate(0.8) brightness(1.1) blur(0.2px);
+    }
+
+    .sticker.internet .vinyl {
+      display: flex;
+      flex-direction: column;
+      aspect-ratio: 1.88;
+      padding: 7cqw 7cqw 6cqw;
+      border-radius: 3.5cqw;
+      background:
+        /* grime collects along the bottom edge and where hands brush it */
+        radial-gradient(ellipse 60% 40% at 25% 105%, rgba(110, 96, 70, 0.14), transparent 70%),
+        radial-gradient(ellipse 30% 25% at 78% 70%, rgba(110, 96, 70, 0.07), transparent 70%),
+        /* the gloss of the vinyl catching the sun from the upper left */
+        linear-gradient(115deg, rgba(255, 255, 255, 0.9) 0 18%, rgba(255, 255, 255, 0) 42%),
+        linear-gradient(180deg, #f7f7f3, #e9e8e2);
+      box-shadow: inset 0 0 0 0.4cqw rgba(0, 0, 0, 0.05);
+      font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 900;
+      font-size: 14.5cqw;
+      line-height: 1.02;
+      letter-spacing: 0.4cqw;
+      /* printed in two passes that didn't quite line up, and faded */
+      color: #93b2d3;
+      text-shadow: -0.8cqw 0.6cqw 0 rgba(236, 120, 128, 0.85);
+    }
+
+    .sticker.internet .vinyl span {
+      opacity: 0.88;
+    }
+
+    /* paint pen on the faceplate, a little worn through */
+    .sticker.worm {
+      width: 17%;
+      left: 65.5%;
+      top: 67.5%;
+      rotate: -4deg;
+      opacity: 0.85;
+      filter: saturate(0.8) blur(0.15px);
+    }
+
+    /* both lie on the shelf. transform-origin at the bottom edge keeps
+       their front edge where it's placed while the rest tips away */
+    .on-shelf {
+      transform-origin: 50% 100%;
+    }
+
+    /* marker on brushed steel: multiply lets the metal and its glare show
+       through the ink */
+    .sticker.armpit {
+      width: 24%;
+      left: 15%;
+      top: 77%;
+      transform: perspective(260cqw) rotateX(48deg) rotateZ(-7deg);
+      mix-blend-mode: multiply;
+      opacity: 0.8;
+      filter: blur(0.15px);
+    }
+
+    /* vinyl on steel. multiply again, lighter touch, so the shelf's
+       reflections run across it like they would across a real sticker */
+    .sticker.pink {
+      width: 27%;
+      left: 54%;
+      top: 78.5%;
+      transform: perspective(260cqw) rotateX(48deg) rotateZ(14deg);
+      mix-blend-mode: multiply;
+      filter:
+        drop-shadow(0 0.3cqw 0.25cqw rgba(0, 0, 0, 0.3))
+        saturate(0.9) brightness(1.08);
+    }
+
+    /* the taxi ad is stuck to the inside of the hood on the left, swung
+       nearly edge-on and in the hood's shade. its number really works */
+    .taxi {
+      position: absolute;
+      width: 21%;
+      left: 2.6%;
+      top: 38%;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      transform-origin: 0 50%;
+      transform: perspective(120cqw) rotateY(68deg);
+      transition: transform 0.25s;
+    }
+
+    .taxi:hover {
+      transform: perspective(120cqw) rotateY(58deg);
+    }
+
+    .taxi img {
+      display: block;
+      width: 100%;
+      filter:
+        drop-shadow(0 0.3cqw 0.25cqw rgba(0, 0, 0, 0.35))
+        brightness(0.62) saturate(0.85);
+    }
+
+    .taxi:focus-visible {
+      outline: 2px solid #e67a00;
+      outline-offset: 3px;
+    }
+
+    /* ---------- the handset ----------
+       it hangs outside the booth on the right. the cut end of its cord sits
+       behind the booth's right edge, so the cord looks like it comes out of
+       the phone. lifting it swings it out around that point */
+
+    .handset {
+      position: absolute;
+      width: 50%;
+      left: 91%;
+      top: 22%;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      transform-origin: 14% 17%;
+      transition: transform 0.35s cubic-bezier(.3, 1.5, .5, 1);
+    }
+
+    .handset img {
+      display: block;
+      width: 100%;
+      filter: drop-shadow(-2px 6px 6px rgba(0, 0, 0, 0.3));
+    }
+
+    .handset.off-hook {
+      transform: rotate(-24deg) translate(10%, -4%);
+    }
+
+    .handset:focus-visible {
+      outline: 2px solid #e67a00;
+      outline-offset: 2px;
+    }
+
+    /* ---------- the yellow pages ---------- */
+
+    .directory {
+      grid-area: book;
+      position: relative;
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(255, 255, 255, 0.5), transparent 60%),
+        radial-gradient(ellipse at 85% 90%, rgba(180, 150, 60, 0.12), transparent 55%),
+        #fbf2c7;
+      padding: 14px 18px 12px;
+      box-shadow:
+        0 1px 0 #e8dca6,
+        0 2px 0 #f6ecbf,
+        0 3px 0 #e2d59b,
+        0 4px 0 #f3e8b8,
+        0 14px 24px rgba(0, 0, 0, 0.16);
+      rotate: -1.2deg;
+      font-size: 12px;
+    }
+
+    .directory.flash {
+      animation: flash 0.4s 3;
+    }
+
+    @keyframes flash {
+      50% { background-color: #ffe14d; }
+    }
+
+    .dir-pg {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: bold;
+    }
+
+    .directory h2 {
+      margin: 4px 0 2px;
+      text-align: center;
+      font-size: 19px;
+      font-weight: bold;
+      letter-spacing: -0.3px;
+    }
+
+    .dir-how {
+      margin: 0 0 10px;
+      text-align: center;
+      font-style: italic;
+      font-size: 11px;
+    }
+
+    .listings {
+      list-style: none;
+      margin: 0;
+      padding: 6px 6px;
+      border: 1.5px solid #222;
+    }
+
+    .listing {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      width: 100%;
+      padding: 3px 2px;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-weight: bold;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .listing:hover,
+    .listing:focus-visible {
+      background: rgba(230, 122, 0, 0.14);
+      outline: none;
+    }
+
+    .listing .leader {
+      flex: 1;
+      border-bottom: 1.5px dotted #333;
+      transform: translateY(-3px);
+      min-width: 12px;
+    }
+
+    .listing .num {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .listing .word {
+      display: block;
+      font-weight: normal;
+      font-size: 9.5px;
+      letter-spacing: 0.12em;
+      color: #6d5f2a;
+    }
+
+    .listing .name {
+      max-width: 62%;
+    }
+
+    .dir-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      margin-top: 8px;
+      font-size: 9px;
+      font-weight: bold;
+    }
+
+    .dir-foot em {
+      font-weight: normal;
+    }
+
+    /* ---------- narrow screens ---------- */
+
+    @media (max-width: 760px) {
+      .corner {
+        --booth-h: min(78dvh, 136vw, 640px);
+        grid-template-columns: 1fr;
+        grid-template-areas: "booth" "book";
+        justify-items: center;
+        gap: 40px;
+        min-height: 0;
+        padding: 16px 16px 32px;
+      }
+
+      .directory {
+        width: min(100%, 420px);
+        rotate: 0deg;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .lcd-status.scroll span {
+        padding-left: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <a href="index.html">jake <span>weber</span></a>
+    <p>the internet payphone. type, tap, or click a listing.<br>
+      <a class="launched" target="_blank" rel="noopener noreferrer"
+        href="https://readpolymathematics.substack.com/p/30-days-of-creative-programming-day">launched in 2023</a></p>
+  </header>
+
+  <main class="corner">
+    <section class="directory" id="directory" aria-labelledby="dir-title">
+      <div class="dir-pg"><span>pg. 530</span><span>JAKEWEBER.NET</span></div>
+      <h2 id="dir-title">phone directory</h2>
+      <p class="dir-how">find the listed number you wish to connect with, then dial and press * to connect</p>
+      <ol class="listings" id="listings"></ol>
+      <div class="dir-foot">
+        <span>pg. 530</span>
+        <span>phone directory<br><em>austin, texas official yellow pages</em></span>
+        <span>dial 0 for operator</span>
+      </div>
+    </section>
+
+    <div class="booth">
+      <button class="handset" id="handset" type="button" aria-pressed="false" aria-label="pick up the handset">
+        <img src="images/payphone/handset.png" alt="">
+      </button>
+
+      <img class="booth-photo" src="images/payphone/booth.png" alt="">
+
+      <div class="faceplate">
+        <i class="bolt"></i><i class="bolt"></i><i class="bolt"></i><i class="bolt"></i>
+
+        <div class="lcd" role="status" aria-live="polite">
+          <div class="lcd-status" id="lcd-status"><span>lift to dial</span></div>
+          <div class="lcd-number" id="lcd-number"></div>
+        </div>
+
+        <ol class="plate" aria-label="instructions">
+          <li>STOP</li>
+          <li>DIAL NUMBER</li>
+          <li>PRESS STAR TO CONNECT</li>
+        </ol>
+
+        <button class="coin" id="coin" type="button" aria-label="insert a quarter">
+          <img src="images/payphone/coinslot.jpg" alt="">
+          <span class="quarter" id="quarter"></span>
+        </button>
+
+        <div class="keypad" id="keypad" aria-label="keypad"></div>
+
+        <p class="faceplate-foot">local calls free</p>
+      </div>
+
+      <div class="front-face" aria-hidden="true">
+        <div class="sticker internet">
+          <div class="vinyl"><span>THE</span><span>INTERNET</span><span>PAY</span></div>
+        </div>
+      </div>
+      <div class="roof" aria-hidden="true">
+        <div class="sticker internet">
+          <div class="vinyl"><span>THE</span><span>INTERNET</span><span>PAY</span></div>
+        </div>
+      </div>
+      <img class="sticker pink on-shelf" src="images/payphone/pink-sticker.png" alt="">
+      <img class="sticker worm" src="images/payphone/worm.png" alt="">
+      <img class="sticker armpit on-shelf" src="images/payphone/armpit.png" alt="">
+
+      <button class="taxi" id="taxi" type="button" aria-label="call the taxi number on the sticker">
+        <img src="images/payphone/taxi.png" alt="">
+      </button>
+    </div>
+
+  </main>
+
+  <script>
+    // every listing is a word, and its number is whatever that word spells on
+    // the keypad, so adding a page is one line: no numbers to keep in step.
+    // dialing the letters on a real keyboard works too
+    const DIRECTORY = [
+      { name: "home", word: "WELCOME", href: "index.html" },
+      { name: "crossframe", word: "PUZZLES", href: "crossframe.html" },
+      { name: "yearbook", word: "YEARBOOK", href: "yearbook.html" },
+      { name: "projects", word: "PROJECTS", href: "projects/" },
+      { name: "writing archive", word: "ESSAYS", href: "essays/essays.html" },
+      { name: "the internet can be a telephone", word: "TELEPHONE", href: "essays/internetHost.html" },
+      { name: "internet passport", word: "PASSPORT", href: "essays/internetPassport.html" },
+      { name: "austin, texas", word: "AUSTIN", href: "essays/austin.html" },
+      { name: "printernet notes", word: "PRINTER", href: "essays/printernet.html" },
+      { name: "recommendations", word: "RECOMMEND", href: "recommendations.html" },
+      { name: "people to follow", word: "FRIENDS", href: "blogroll.html" },
+      { name: "membership", word: "MEMBER", href: "membership/" },
+      { name: "polymathematics", word: "SUBSTACK", href: "https://readpolymathematics.substack.com/" },
+    ];
+
+    const LETTERS = { 2: "ABC", 3: "DEF", 4: "GHI", 5: "JKL", 6: "MNO", 7: "PQRS", 8: "TUV", 9: "WXYZ" };
+    const LETTER_TO_DIGIT = {};
+    for (const [d, s] of Object.entries(LETTERS)) for (const c of s) LETTER_TO_DIGIT[c] = d;
+
+    const spell = (word) => [...word].map((c) => LETTER_TO_DIGIT[c] || c).join("");
+    const format = (n) =>
+      n.length === 10 ? `${n.slice(0, 3)}-${n.slice(3, 6)}-${n.slice(6)}`
+        : n.length > 4 ? n.slice(0, 3) + "-" + n.slice(3)
+          : n;
+
+    for (const entry of DIRECTORY) entry.number = spell(entry.word);
+
+    // numbers that aren't in the book
+    const TAXI = "3237929090";
+    const UNLISTED = {
+      // the operator takes a message
+      "0": { status: "operator", href: "mailto:jacobweber530@gmail.com?subject=a%20call%20from%20the%20payphone" },
+      // a ride to somewhere, anywhere on the site
+      [TAXI]: { status: "taxi on the way", random: true },
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const lcdStatus = $("lcd-status");
+    const lcdNumber = $("lcd-number");
+    const handset = $("handset");
+
+    let dialed = "";
+    let offHook = false;
+    let busy = false;
+    let pending = [];
+
+    /* ---------- sound ---------- */
+
+    // all synthesized, so each key gets its real dual tone instead of one
+    // recorded beep for everything
+    let audio;
+    let dialTone;
+
+    function ctx() {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      return audio;
+    }
+
+    // plays the given frequencies together starting `at` seconds from now
+    function tone(freqs, dur, { at = 0, gain = 0.09 } = {}) {
+      const ac = ctx();
+      const t = ac.currentTime + at;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(gain, t + 0.01);
+      g.gain.setValueAtTime(gain, t + dur - 0.02);
+      g.gain.linearRampToValueAtTime(0, t + dur);
+      g.connect(ac.destination);
+      const oscs = freqs.map((f) => {
+        const o = ac.createOscillator();
+        o.frequency.value = f;
+        o.connect(g);
+        o.start(t);
+        o.stop(t + dur);
+        return o;
+      });
+      return () => oscs.forEach((o) => { try { o.stop(); } catch (e) {} });
+    }
+
+    const DTMF_ROW = { 1: 697, 2: 697, 3: 697, 4: 770, 5: 770, 6: 770, 7: 852, 8: 852, 9: 852, "*": 941, 0: 941, "#": 941 };
+    const DTMF_COL = { 1: 1209, 4: 1209, 7: 1209, "*": 1209, 2: 1336, 5: 1336, 8: 1336, 0: 1336, 3: 1477, 6: 1477, 9: 1477, "#": 1477 };
+
+    const sound = {
+      key: (k) => tone([DTMF_ROW[k], DTMF_COL[k]], 0.14),
+      dial: () => (dialTone = tone([350, 440], 12, { gain: 0.05 })),
+      stopDial: () => { if (dialTone) dialTone(); dialTone = null; },
+      ring: (rings) => {
+        for (let i = 0; i < rings; i++) tone([440, 480], 1.4, { at: i * 2.2, gain: 0.06 });
+      },
+      intercept: () => {
+        tone([913.8], 0.28, { gain: 0.07 });
+        tone([1370.6], 0.28, { at: 0.3, gain: 0.07 });
+        tone([1776.7], 0.4, { at: 0.6, gain: 0.07 });
+      },
+      clink: () => {
+        tone([2900, 4100], 0.07, { gain: 0.05 });
+        tone([2400, 3700], 0.12, { at: 0.16, gain: 0.04 });
+      },
+      click: () => tone([180], 0.04, { gain: 0.08 }),
+    };
+
+    /* ---------- display ---------- */
+
+    function show(status, number = dialed, { scroll = false } = {}) {
+      lcdStatus.classList.toggle("scroll", scroll);
+      lcdStatus.innerHTML = "";
+      const span = document.createElement("span");
+      span.textContent = status;
+      lcdStatus.append(span);
+      lcdNumber.innerHTML = "";
+      lcdNumber.append(format(number));
+      if (offHook && !busy) {
+        const cursor = document.createElement("span");
+        cursor.className = "cursor";
+        cursor.textContent = "_";
+        lcdNumber.append(cursor);
+      }
+    }
+
+    function later(fn, ms) {
+      pending.push(setTimeout(fn, ms));
+    }
+
+    /* ---------- the call ---------- */
+
+    function lift() {
+      if (offHook) return;
+      offHook = true;
+      handset.classList.add("off-hook");
+      handset.setAttribute("aria-pressed", "true");
+      handset.setAttribute("aria-label", "hang up");
+      sound.click();
+      sound.dial();
+      show("dial tone");
+    }
+
+    function hangUp() {
+      pending.forEach(clearTimeout);
+      pending = [];
+      sound.stopDial();
+      if (offHook) sound.click();
+      offHook = false;
+      busy = false;
+      dialed = "";
+      handset.classList.remove("off-hook");
+      handset.setAttribute("aria-pressed", "false");
+      handset.setAttribute("aria-label", "pick up the handset");
+      show("lift to dial");
+    }
+
+    function press(key) {
+      if (busy) return;
+      lift();
+      sound.stopDial();
+      sound.key(key);
+      flashKey(key);
+
+      if (key === "*") return connect();
+      if (key === "#") {
+        dialed = "";
+        return show("cleared");
+      }
+      if (dialed.length >= 12) return;
+      dialed += key;
+      show("dialing");
+    }
+
+    function backspace() {
+      if (busy || !dialed) return;
+      dialed = dialed.slice(0, -1);
+      show("dialing");
+    }
+
+    function connect() {
+      if (!dialed) return show("dial a number first");
+
+      if (dialed === "411") {
+        dialed = "";
+        show("information");
+        const book = $("directory");
+        book.classList.remove("flash");
+        void book.offsetWidth;
+        book.classList.add("flash");
+        book.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+
+      const listed = DIRECTORY.find((e) => e.number === dialed);
+      const unlisted = UNLISTED[dialed];
+      if (!listed && !unlisted) return notInService();
+
+      let href, status;
+      if (listed) {
+        href = listed.href;
+        status = "calling " + listed.name;
+      } else {
+        href = unlisted.random
+          ? DIRECTORY[Math.floor(Math.random() * DIRECTORY.length)].href
+          : unlisted.href;
+        status = unlisted.status;
+      }
+
+      busy = true;
+      show(status, dialed, { scroll: status.length > 14 });
+      sound.ring(2);
+      later(() => show("connected"), 3700);
+      later(() => {
+        // a mailto leaves the page where it is, so put the phone back
+        if (href.startsWith("mailto:")) {
+          location.href = href;
+          hangUp();
+        } else {
+          location.assign(href);
+        }
+      }, 4200);
+    }
+
+    function notInService() {
+      busy = true;
+      sound.intercept();
+      show("the number you have dialed is not in service. please check the number and dial again.", dialed, { scroll: true });
+      later(() => {
+        busy = false;
+        dialed = "";
+        show("dial again");
+      }, 4200);
+    }
+
+    // a whole number at once, the way the directory and the taxi sticker
+    // place calls: each key goes down in turn so you can watch it dial
+    function dialAll(number) {
+      if (busy) return;
+      hangUp();
+      lift();
+      busy = true;
+      [...number].forEach((d, i) => {
+        later(() => {
+          busy = false;
+          press(d);
+          busy = true;
+        }, 450 + i * 170);
+      });
+      later(() => {
+        busy = false;
+        show("press * to connect");
+      }, 450 + number.length * 170);
+    }
+
+    /* ---------- building the keypad and the book ---------- */
+
+    const keyEls = {};
+    for (const k of ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"]) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "key" + (k === "*" ? " star" : "");
+      b.innerHTML = `<b>${k}</b><small>${LETTERS[k] || (k === "0" ? "OPER" : "")}</small>`;
+      b.setAttribute("aria-label", k === "*" ? "star, connect" : k === "#" ? "pound, clear" : k);
+      b.addEventListener("click", () => press(k));
+      keyEls[k] = b;
+      $("keypad").append(b);
+    }
+
+    function flashKey(k) {
+      const el = keyEls[k];
+      el.classList.add("pressed");
+      setTimeout(() => el.classList.remove("pressed"), 120);
+    }
+
+    for (const entry of DIRECTORY) {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "listing";
+      b.setAttribute("aria-label", `dial ${entry.name}, ${entry.word}`);
+      b.innerHTML = `<span class="name"></span><span class="leader"></span><span class="num"></span>`;
+      b.querySelector(".name").textContent = entry.name;
+      b.querySelector(".num").textContent = format(entry.number);
+      const word = document.createElement("span");
+      word.className = "word";
+      word.textContent = entry.word;
+      b.querySelector(".num").append(word);
+      b.addEventListener("click", () => dialAll(entry.number));
+      li.append(b);
+      $("listings").append(li);
+    }
+
+    /* ---------- everything else on the corner ---------- */
+
+    handset.addEventListener("click", () => (offHook ? hangUp() : lift()));
+    $("taxi").addEventListener("click", () => dialAll(TAXI));
+
+    $("coin").addEventListener("click", () => {
+      const q = $("quarter");
+      q.classList.remove("drop");
+      void q.offsetWidth;
+      q.classList.add("drop");
+      later(sound.clink, 380);
+      if (!busy) later(() => show("thank you. calls are free", dialed, { scroll: true }), 420);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key;
+      let digit = null;
+      if (/^[0-9*#]$/.test(k)) digit = k;
+      else if (/^[a-z]$/i.test(k)) digit = LETTER_TO_DIGIT[k.toUpperCase()] || null;
+      else if (k === "Enter" && !(e.target instanceof HTMLButtonElement)) digit = "*";
+
+      if (digit) {
+        e.preventDefault();
+        press(digit);
+      } else if (k === "Backspace") {
+        e.preventDefault();
+        backspace();
+      } else if (k === "Escape") {
+        hangUp();
+      }
+    });
+
+    // coming back with the back button can restore the page mid-call
+    window.addEventListener("pageshow", (e) => { if (e.persisted) hangUp(); });
+
+    show("lift to dial");
+  </script>
+</body>
+
+</html>
