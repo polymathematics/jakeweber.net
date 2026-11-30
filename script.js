@@ -148,8 +148,8 @@ const projectDetails = {
   },
   "twelve": {
     title: "The Internet Payphone",
-    description: "A portfolio site I designed that lets visitors call the projects they want to view from a payphone.",
-    link: "https://theinternetpayphone.replit.app/"
+    description: "A payphone where visitors call up the page they want to see.",
+    link: "/payphone.html"
   },
   "thirteen": {
     title: "The Weather Station",
