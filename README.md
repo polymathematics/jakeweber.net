@@ -10,6 +10,7 @@ Jake Weber's personal website. 2026 version. A simplified and trimmed back versi
 | `consulting.html` | consulting |
 | `blogroll.html` | people to follow |
 | `yearbook.html` | year-by-year photos, books, desks, work, and journal |
+| `crossframe.html` | the weekly crossframe puzzle — **generated**, see below |
 | `membership/index.html` | membership, served at `/membership` |
 | `projects/index.html` | projects, served at `/projects` |
 | `essays/essays.html` | the writing archive — **generated**, see below |
@@ -112,6 +113,18 @@ Then commit. That's it.
 **Never edit `essays/*.html`.** They're output, the same as `manifest.js`, and
 the next commit overwrites whatever you put there. Every one of them says so on
 its second line.
+
+## Crossframe
+
+`crossframe.html` and everything in `crossframe/` come from the crossframed project
+(`~/Desktop/crossfaced`), which holds the drafts, answers and source photos that
+must never land here. Each Monday, from that folder:
+
+    tools/publish.sh
+
+exports the weeks that have started, copies them in here, commits, and pushes.
+`--no-commit` stops after the copy. **Never edit these files here** — the next
+publish replaces them, and removes any puzzle file crossframed no longer has.
 
 ## Adding to the yearbook
 
