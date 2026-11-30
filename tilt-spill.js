@@ -42,19 +42,21 @@
   /* a shake is read as reversals of horizontal direction. each qualifying one
      bumps "agitation", which decays every frame -- so sustained shaking
      accumulates while a single flick fades.
-     deliberately not very sensitive: seven or eight sustained reversals to
-     fire. the decay has to stay slow enough that agitation plateaus well
-     above 1 -- a faster one with this small a bump plateaus at 0.99 and the
-     effect then never fires at all, however long you shake */
-  var BUMP = 0.20;
+     deliberately hard to set off: about thirteen hard reversals, a good
+     second and a half of real shaking, so it only ever happens on purpose.
+     the decay has to stay slow enough that agitation plateaus well above 1 --
+     with this small a bump, a shake slower than about five reversals a second
+     plateaus just under it and never fires, which is the point: it has to be
+     violent, not merely long */
+  var BUMP = 0.08;
   var DECAY = 0.990;
   var AGITATION_MAX = 2;
 
   /* horizontal speed only, never the 2D magnitude: a fast vertical scroll on a
      phone carries enough total speed to qualify, and the thumb always drifts
      sideways a little while it does */
-  var MIN_SPEED = 750;   /* px/sec at the fastest point of the run */
-  var MIN_TRAVEL = 45;   /* px since the last turn, so a jittery hand is not a shake */
+  var MIN_SPEED = 1300;  /* px/sec at the fastest point of the run: a hard throw, not a brisk wave */
+  var MIN_TRAVEL = 90;   /* px since the last turn, so wide strokes only, not a jittery hand */
 
   /* the tremble rides on top of the springs rather than through them: at ~9Hz
      it is far above their 1.5Hz natural frequency, so routing it through the
@@ -62,9 +64,9 @@
   var TREMBLE_PX = 4;
   var TREMBLE_RAD = 0.012;
 
-  /* below this much agitation nothing moves at all. one fast flick scores 0.20
-     and a couple of casual reversals little more -- both ordinary input, and
-     both would otherwise show a visible shiver */
+  /* below this much agitation nothing moves at all. one hard flick scores 0.08
+     and a few reversals little more -- both ordinary input, and both would
+     otherwise show a visible shiver */
   var TREMBLE_GATE = 0.5;
 
   /* the pile stays scrambled until it is shaken again. the lockout covers the
@@ -79,7 +81,7 @@
      pause used to be counted against you -- twelve separate swipes crept to
      0.99 and never fired, while the same motion without lifting fired in
      under a second. 120ms covers the reposition without loosening a continuous
-     shake, which still needs its six reversals */
+     shake, which still needs its thirteen reversals */
   var HOLD_MS = 120;
 
   var DT = 1 / 60;
@@ -529,7 +531,7 @@
     /* fake a shake: tiltSpill.shake() breaks the page, again puts it back */
     shake: function (n) {
       if (!state.pieces.length) state.pieces = collect();
-      state.agitation = Math.min(AGITATION_MAX, (n || 8) * BUMP);
+      state.agitation = Math.min(AGITATION_MAX, (n || 14) * BUMP);
       if (state.agitation >= 1) {
         if (state.mode === 'spilled') { state.spillAt = 0; restore(); }
         else spill({ x: 1.2, y: -0.4 });
