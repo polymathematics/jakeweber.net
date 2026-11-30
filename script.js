@@ -144,7 +144,7 @@ const projectDetails = {
   "eleven": {
     title: "The Hovertone",
     description: "An instrument I invented that is played using your computer mouse and hover states.",
-    link: "https://thehovertone.replit.app/"
+    link: "/hovertone.html"
   },
   "twelve": {
     title: "The Internet Payphone",

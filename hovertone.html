@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@onlyfootnotes">
+  <meta name="twitter:title" content="the hovertone">
+  <meta name="twitter:description" content="a new instrument, played with your computer mouse.">
+  <meta name="twitter:image" content="/images/hovertone/preview.jpg">
+  <meta property="og:title" content="the hovertone">
+  <meta property="og:description" content="a new instrument, played with your computer mouse.">
+  <meta property="og:image" content="/images/hovertone/preview.jpg">
+  <link rel="shortcut icon" type="image/x-icon" href="images/shortcut.png">
+  <title>the hovertone — jake weber</title>
+  <!-- like the payphone, the hovertone carries its own styles rather than
+       borrowing styleNew.css. it fetches its recordings, so unlike the rest
+       of the site it needs a server, even locally -->
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+      background: #fff;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #675cff;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* ---------- the four columns ---------- */
+
+    .columns {
+      flex: 1;
+      display: flex;
+      gap: 2px;
+      background: #fff;
+      /* the halftone ball from the original, centred on the pointer */
+      cursor: -webkit-image-set(url(images/hovertone/cursor.png) 1x, url(images/hovertone/cursor@2x.png) 2x) 20 20, crosshair;
+      cursor: image-set(url(images/hovertone/cursor.png) 1x, url(images/hovertone/cursor@2x.png) 2x) 20 20, crosshair;
+      touch-action: none;
+    }
+
+    .column {
+      --split: 30%;
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    #col-one { background: linear-gradient(to bottom, #b8faff 0%, #4946fb 100%); }
+    #col-two { background: linear-gradient(to bottom, #c7ffe2 0%, #00c78b 100%); }
+    #col-three { background: linear-gradient(to bottom, #fad5fb 0%, #ff80e3 100%); }
+    #col-four { background: linear-gradient(to bottom, #ffd894 0%, #f06124 100%); }
+
+    /* the white frame the original drew round whichever column you're over */
+    .column::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 2px solid #fff;
+      opacity: 0;
+      transition: opacity 0.12s;
+      pointer-events: none;
+    }
+
+    .column.hover::after {
+      opacity: 1;
+    }
+
+    /* where the high note gives way to the low one. faint, so the columns
+       still read as the plain gradients they always were */
+    .column .split {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: var(--split);
+      border-top: 1px dashed rgba(255, 255, 255, 0.55);
+      pointer-events: none;
+    }
+
+    /* a column keeps sounding after you leave it, until you clear it at the
+       bottom. the half that's sounding glows and breathes so you can see
+       what's layered up */
+    .column .glow {
+      position: absolute;
+      left: 0;
+      right: 0;
+      opacity: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 70%);
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+
+    .column .glow.high { top: 0; height: var(--split); }
+    .column .glow.low { top: var(--split); bottom: 0; }
+
+    .column[data-zone="high"] .glow.high,
+    .column[data-zone="low"] .glow.low {
+      opacity: 1;
+      animation: breathe 2.4s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      50% { opacity: 0.45; }
+    }
+
+    /* ---------- the way in ---------- */
+
+    .welcome {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      width: min(280px, calc(100vw - 32px));
+      padding: 18px 20px;
+      background: rgba(255, 255, 255, 0.3);
+      border: 2px solid #ffd6d6;
+      border-radius: 9px;
+      color: #675cff;
+      font: bold 14px/1.4 Arial, Helvetica, sans-serif;
+      cursor: pointer;
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      transition: background 0.15s, opacity 0.4s;
+    }
+
+    .welcome:hover,
+    .welcome:focus-visible {
+      background: rgba(255, 255, 255, 0.55);
+      outline: none;
+    }
+
+    .welcome small {
+      display: block;
+      margin-top: 8px;
+      font-weight: normal;
+      font-size: 12px;
+    }
+
+    .welcome.gone {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ---------- the footer: run the pointer over it to clear ---------- */
+
+    footer {
+      position: relative;
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 34px;
+      padding: 0 12px;
+      background: #ffe5e5;
+      border-top: 1px solid #fff;
+      font-size: 13px;
+      font-weight: bold;
+      touch-action: none;
+    }
+
+    footer a {
+      position: relative;
+      z-index: 1;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    footer .hint {
+      position: relative;
+      z-index: 1;
+      transition: opacity 0.3s;
+    }
+
+    footer.cleared .hint {
+      opacity: 0.4;
+    }
+
+    /* the red ball that drifts back and forth along the footer */
+    footer .ball {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 25px;
+      height: 25px;
+      margin-top: -12.5px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ff0000, transparent);
+      animation: drift 20s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes drift {
+      to { left: calc(100% - 25px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      footer .ball {
+        animation: none;
+        left: calc(50% - 12.5px);
+      }
+
+      .column[data-zone] .glow {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <button class="welcome" id="welcome" type="button">
+    Welcome to the hovertone, a virtual theremin invented by Jake Weber
+    <small id="welcome-note">loading the sounds…</small>
+  </button>
+
+  <main class="columns" id="columns" aria-label="the hovertone: four columns, high notes at the top, low notes below">
+    <div class="column" id="col-one"><i class="split"></i><i class="glow high"></i><i class="glow low"></i></div>
+    <div class="column" id="col-two"><i class="split"></i><i class="glow high"></i><i class="glow low"></i></div>
+    <div class="column" id="col-three"><i class="split"></i><i class="glow high"></i><i class="glow low"></i></div>
+    <div class="column" id="col-four"><i class="split"></i><i class="glow high"></i><i class="glow low"></i></div>
+  </main>
+
+  <footer id="footer">
+    <i class="ball"></i>
+    <a target="_blank" rel="noopener noreferrer"
+      href="https://readpolymathematics.substack.com/p/30-days-of-creative-programming-day">built in 2023</a>
+    <span class="hint">run over here to stop</span>
+  </footer>
+
+  <script>
+    // each column has two recorded loops: the high one plays in the top
+    // part of the column, the low one below the dashed line. a column holds
+    // its note when you move on, so sweeping across builds up a chord, and
+    // running over the footer clears the lot
+    const COLUMNS = [
+      { id: "col-one", high: "colOneHigh", low: "colOneLow" },
+      { id: "col-two", high: "colTwoHigh", low: "colTwoLow" },
+      { id: "col-three", high: "colThreeHigh", low: "colThreeLow" },
+      { id: "col-four", high: "colFourHigh", low: "colFourLow" },
+    ];
+
+    // matches the 30% in the stylesheet's --split
+    const SPLIT = 0.3;
+
+    const columnsEl = document.getElementById("columns");
+    const footer = document.getElementById("footer");
+    const welcome = document.getElementById("welcome");
+
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+
+    // four layered loops can get loud, so everything runs through a gentle
+    // compressor before it reaches the speakers
+    const master = ctx.createGain();
+    master.gain.value = 0.8;
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -14;
+    compressor.ratio.value = 4;
+    master.connect(compressor).connect(ctx.destination);
+
+    /* ---------- loading and looping the recordings ---------- */
+
+    // the recordings fade out over their last second or two, so looping the
+    // whole file leaves a gap every time round. this finds where the sound
+    // holds steady, loops just that stretch, and crossfades its end into its
+    // start so the seam can't be heard. the attack at the top only plays
+    // when a note first comes in
+    function makeLoop(buffer) {
+      const sr = buffer.sampleRate;
+      const data = buffer.getChannelData(0);
+      const win = Math.round(sr * 0.05);
+      const rms = [];
+      for (let i = 0; i + win <= data.length; i += win) {
+        let sum = 0;
+        for (let j = i; j < i + win; j++) sum += data[j] * data[j];
+        rms.push(Math.sqrt(sum / win));
+      }
+      const loud = rms.filter((v) => v > 0.01).sort((a, b) => a - b);
+      const median = loud[Math.floor(loud.length / 2)] || 0;
+      let last = rms.length - 1;
+      while (last > 0 && rms[last] < median * 0.5) last--;
+
+      const end = last * win;
+      const start = Math.min(Math.round(sr * 1), Math.round(end * 0.2));
+      const fade = Math.min(Math.round(sr * 0.4), start);
+
+      const out = ctx.createBuffer(buffer.numberOfChannels, end, sr);
+      for (let c = 0; c < buffer.numberOfChannels; c++) {
+        const src = buffer.getChannelData(c);
+        const dst = out.getChannelData(c);
+        dst.set(src.subarray(0, end));
+        // equal-power blend: the tail of the loop fades into the stretch
+        // just before its start, so the jump back lands on matching sound
+        for (let i = 0; i < fade; i++) {
+          const t = i / fade;
+          dst[end - fade + i] =
+            src[end - fade + i] * Math.cos(t * Math.PI / 2) +
+            src[start - fade + i] * Math.sin(t * Math.PI / 2);
+        }
+      }
+      return { buffer: out, loopStart: start / sr, loopEnd: end / sr };
+    }
+
+    const sounds = {};
+    const loaded = Promise.all(
+      COLUMNS.flatMap((col) => [col.high, col.low]).map(async (name) => {
+        const res = await fetch(`audio/hovertone/${name}.m4a`);
+        const raw = await res.arrayBuffer();
+        // the older callback form, for Safari versions without the promise
+        const buffer = await new Promise((ok, fail) => ctx.decodeAudioData(raw, ok, fail));
+        sounds[name] = makeLoop(buffer);
+      })
+    );
+
+    loaded.then(
+      () => { document.getElementById("welcome-note").textContent = "click to play"; },
+      () => { document.getElementById("welcome-note").textContent = "the sounds didn't load. try reloading the page"; }
+    );
+
+    /* ---------- playing ---------- */
+
+    // one voice per column, spread left to right across the stereo field
+    const voices = COLUMNS.map((col, i) => {
+      const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      if (pan) {
+        pan.pan.value = -0.45 + i * 0.3;
+        pan.connect(master);
+      }
+      return { col, el: document.getElementById(col.id), out: pan || master, zone: null, source: null, gain: null };
+    });
+
+    function fadeOut(voice, seconds) {
+      if (!voice.source) return;
+      const now = ctx.currentTime;
+      voice.gain.gain.cancelScheduledValues(now);
+      voice.gain.gain.setValueAtTime(voice.gain.gain.value, now);
+      voice.gain.gain.linearRampToValueAtTime(0, now + seconds);
+      voice.source.stop(now + seconds + 0.02);
+      voice.source = voice.gain = null;
+    }
+
+    function play(voice, zone) {
+      if (voice.zone === zone) return;
+      const sound = sounds[voice.col[zone]];
+      if (!sound) return;
+
+      fadeOut(voice, 0.08);
+
+      const now = ctx.currentTime;
+      const source = ctx.createBufferSource();
+      source.buffer = sound.buffer;
+      source.loop = true;
+      source.loopStart = sound.loopStart;
+      source.loopEnd = sound.loopEnd;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(1, now + 0.03);
+      source.connect(gain).connect(voice.out);
+      source.start(now);
+
+      voice.source = source;
+      voice.gain = gain;
+      voice.zone = zone;
+      voice.el.dataset.zone = zone;
+      footer.classList.remove("cleared");
+    }
+
+    function stopAll() {
+      for (const voice of voices) {
+        fadeOut(voice, 0.25);
+        voice.zone = null;
+        delete voice.el.dataset.zone;
+      }
+      footer.classList.add("cleared");
+    }
+
+    /* ---------- the pointer ---------- */
+
+    let started = false;
+    let hovered = null;
+
+    // works out which column and which half from where the pointer is,
+    // rather than from fixed pixel heights, so it plays the same on any
+    // size of screen
+    function at(x, y) {
+      const box = columnsEl.getBoundingClientRect();
+      if (y < box.top || y >= box.bottom || x < box.left || x >= box.right) return null;
+      const i = Math.min(voices.length - 1, Math.floor(((x - box.left) / box.width) * voices.length));
+      const zone = (y - box.top) / box.height < SPLIT ? "high" : "low";
+      return { voice: voices[i], zone };
+    }
+
+    function setHover(voice) {
+      if (hovered === voice) return;
+      if (hovered) hovered.el.classList.remove("hover");
+      hovered = voice;
+      if (hovered) hovered.el.classList.add("hover");
+    }
+
+    // a mouse plays just by moving over the columns; a finger plays while
+    // it's down, and can slide from column to column. several fingers can
+    // play at once
+    function onMove(e) {
+      if (e.pointerType !== "mouse" && e.buttons === 0 && e.type === "pointermove") return;
+      const hit = at(e.clientX, e.clientY);
+      if (e.pointerType === "mouse") setHover(hit && hit.voice);
+      if (!started) return;
+      if (hit) play(hit.voice, hit.zone);
+      else if (e.clientY >= footer.getBoundingClientRect().top) stopAll();
+    }
+
+    document.addEventListener("pointermove", onMove);
+    document.addEventListener("pointerdown", onMove);
+    document.documentElement.addEventListener("mouseleave", () => setHover(null));
+
+    footer.addEventListener("pointerenter", () => { if (started) stopAll(); });
+
+    welcome.addEventListener("click", async (e) => {
+      e.stopPropagation();
+      if (ctx.state !== "running") await ctx.resume();
+      welcome.classList.add("gone");
+      await loaded.catch(() => {});
+      started = true;
+      footer.classList.add("cleared");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && started) stopAll();
+    });
+
+    // don't drone on in a background tab
+    document.addEventListener("visibilitychange", () => {
+      if (!started) return;
+      if (document.hidden) ctx.suspend();
+      else ctx.resume();
+    });
+  </script>
+</body>
+
+</html>

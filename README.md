@@ -12,6 +12,7 @@ Jake Weber's personal website. 2026 version. A simplified and trimmed back versi
 | `yearbook.html` | year-by-year photos, books, desks, work, and journal |
 | `crossframe.html` | the weekly crossframe puzzle — **generated**, see below |
 | `payphone.html` | the internet payphone — dial a listing, press `*`, land on that page. Listings are the `DIRECTORY` list in the page's script; each number is what its word spells on the keypad. Images live in `images/payphone/` |
+| `hovertone.html` | the hovertone — four columns of recorded loops played by moving the mouse over them, high notes above the dashed line, low below; run over the footer to stop. Recordings in `audio/hovertone/`, cursor in `images/hovertone/`. It fetches its audio, so test it through a local server, not off disk |
 | `membership/index.html` | membership, served at `/membership` |
 | `projects/index.html` | projects, served at `/projects` |
 | `essays/essays.html` | the writing archive — **generated**, see below |
