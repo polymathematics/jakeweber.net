@@ -34,6 +34,7 @@
     '.block p',
     '.block li',
     '.photo-of-the-day',
+    '.crossframe-clip',
     '.shortcuts-footer',
     '.bottom-box'
   ].join(',');

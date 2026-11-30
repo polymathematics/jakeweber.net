@@ -18,6 +18,9 @@ Jake Weber's personal website. 2026 version. A simplified and trimmed back versi
 
 `styleNew.css` styles the whole site. `yearbook.css` and `yearbook.js` are loaded
 only by the yearbook page, `photo-of-the-day.js` only by the home page.
+`crossframe-clip.js` fills in the home page's crossframe classified with this
+week's title, read from `crossframe/puzzles/index.js`, so it updates itself
+with every publish.
 
 ## Membership
 

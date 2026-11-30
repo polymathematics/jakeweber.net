@@ -1899,3 +1899,157 @@ body.essay {
 body.is-spilled {
   overflow: hidden;
 }
+
+/* ==========================================================================
+   the crossframe classified — a small ad clipped out of the back pages and
+   laid on the home page below the photo of the day
+   ========================================================================== */
+
+/* on desktop the work list spans both rows, so the photo and the ad stack in
+   the right-hand column beside it. placed by grid line rather than source
+   order because photo-of-the-day.js re-appends the photo to .left-columns
+   whenever a window grows back past the mobile breakpoint */
+@media (min-width: 1161px) {
+  .left-columns {
+    grid-template-rows: auto 1fr;
+    row-gap: 14px;
+  }
+
+  .left-main {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .photo-of-the-day {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .crossframe-clip {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+/* newsprint: warm off-white stock, a hairline box like the rules between
+   classified columns, and a slight skew from being cut out by hand. Charter
+   was cut for newsprint; Georgia is the fallback everywhere else */
+.crossframe-clip {
+  --cc-paper: #f6f1e3;
+  --cc-ink: #161616;
+  display: block;
+  justify-self: center;
+  align-self: start;
+  width: min(100%, 300px);
+  padding: 6px 9px 8px;
+  background: var(--cc-paper);
+  border: 1px solid var(--cc-ink);
+  outline: 1px dashed rgba(22, 22, 22, 0.35);
+  outline-offset: 4px;
+  box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.08);
+  transform: rotate(-1.2deg);
+  color: var(--cc-ink);
+  font-family: Charter, "Bitstream Charter", Georgia, "Times New Roman", serif;
+  transition: transform 0.2s ease;
+}
+
+/* a visited ad stays in ink; the site's link blues would read as a misprint */
+.crossframe-clip:visited,
+.crossframe-clip:hover {
+  color: var(--cc-ink);
+}
+
+.crossframe-clip:hover {
+  transform: rotate(0deg) translateY(-1px);
+}
+
+.crossframe-clip:focus-visible {
+  outline: 2px solid #2961f6;
+  outline-offset: 4px;
+}
+
+/* the section head: heavy caps over a double rule */
+.cc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 3px;
+  margin-bottom: 6px;
+  border-bottom: 3px double var(--cc-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.cc-section {
+  white-space: nowrap;
+  font-size: 9px;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.6px;
+}
+
+.cc-body {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.cc-grid {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+}
+
+.cc-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* classified ads lead with their first words in bold caps */
+.cc-text b {
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+  line-height: 1.15;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+/* the week's title, held to two lines however long it runs */
+.cc-title {
+  font-size: 12.5px;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* a short desktop window has about 70px under the photo, not the 90 the full
+   ad needs, so the section head goes and the ad itself stays clear of the
+   shortcuts row */
+@media (min-width: 1161px) and (max-height: 820px) {
+  .cc-head {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crossframe-clip {
+    transition: none;
+  }
+}
+
+/* stacked, the photo leaves .left-columns entirely, so the ad simply follows
+   the work list; it keeps to the left like everything else in the column */
+@media (max-width: 1160px) {
+  .crossframe-clip {
+    justify-self: start;
+    margin-left: 4px;
+  }
+}
