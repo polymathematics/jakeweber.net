@@ -149,6 +149,12 @@
   const nextWord = (delta) => { const i = words.indexOf(curWord()); selectWord(words[(i + delta + n) % n]); };
   const nextInDir = (delta) => { const list = words.filter((w) => w.dir === dir), i = list.indexOf(curWord()); selectWord(list[(i + delta + list.length) % list.length]); };
   const moveVert = (dr) => { step(dr, 0); if (!cellWords[sel.r + ',' + sel.c][dir]) dir = dir === 'A' ? 'D' : 'A'; };
+  // on a crossing square going down, the first press turns across; otherwise it moves a square, like ↑ ↓
+  const moveHoriz = (dc) => {
+    if (dir === 'D' && cellWords[sel.r + ',' + sel.c].A) { dir = 'A'; return; }
+    step(0, dc);
+    if (!cellWords[sel.r + ',' + sel.c][dir]) dir = dir === 'A' ? 'D' : 'A';
+  };
 
   // Filled squares the cursor just jumped over (crosslink's trick). If the solver types those same letters
   // next, they're typing the whole word out, so the letters confirm the filled squares instead.
@@ -187,7 +193,7 @@
     if (/^[a-z]$/i.test(k)) { e.preventDefault(); type(k.toUpperCase()); lookAtCell(); return; }
     skipped = [];
     if (k === 'Backspace' || k === 'Delete') { e.preventDefault(); back(); }
-    else if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); toggleDir(); render(); }
+    else if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); moveHoriz(k === 'ArrowLeft' ? -1 : 1); render(); }
     else if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); moveVert(k === 'ArrowUp' ? -1 : 1); render(); }
     else if (k === 'Tab') { e.preventDefault(); nextWord(e.shiftKey ? -1 : 1); render(); }
     else if (k === ' ') { e.preventDefault(); nextInDir(e.shiftKey ? -1 : 1); render(); }
