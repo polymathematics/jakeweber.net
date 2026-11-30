@@ -1917,9 +1917,14 @@ body.is-spilled {
    re-appends the photo to .left-columns whenever a window grows back past the
    mobile breakpoint */
 @media (min-width: 1161px) {
+  /* the columns take the rest of the panel down to the shortcuts row, so the
+     second row is all the empty space under the work list, and the ad sits
+     in the middle of it rather than hard up against the last link */
   .left-columns {
+    flex: 1;
+    min-height: 0;
     grid-template-rows: auto 1fr;
-    row-gap: 18px;
+    row-gap: 28px;
   }
 
   .left-main {
@@ -1932,10 +1937,12 @@ body.is-spilled {
     grid-row: 1 / span 2;
   }
 
-  .crossframe-clip {
+  /* qualified so it outranks the ad's own align-self: start further down */
+  .left-columns .crossframe-clip {
     grid-column: 1;
     grid-row: 2;
     justify-self: start;
+    align-self: center;
   }
 
   .left-columns.cc-under-photo {
@@ -1950,7 +1957,7 @@ body.is-spilled {
     grid-row: 1;
   }
 
-  .cc-under-photo .crossframe-clip {
+  .left-columns.cc-under-photo .crossframe-clip {
     grid-column: 2;
     justify-self: center;
   }
