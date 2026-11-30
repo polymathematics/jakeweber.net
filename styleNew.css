@@ -1901,8 +1901,11 @@ body.is-spilled {
 }
 
 /* ==========================================================================
-   the crossframe classified — a small ad clipped out of the back pages and
-   laid on the home page below the photo of the day
+   the crossframe classified — a small ad cut out of the back pages with
+   scissors and run through a black and white scanner, laid on the home page
+   below the photo of the day. it borrows the cleaning tag's construction and
+   the site's ink: Arial Black and Arial, run through #ink-bleed and
+   multiplied into the paper
    ========================================================================== */
 
 /* on desktop the work list spans both rows, so the photo and the ad stack in
@@ -1931,44 +1934,68 @@ body.is-spilled {
   }
 }
 
-/* newsprint: warm off-white stock, a hairline box like the rules between
-   classified columns, and a slight skew from being cut out by hand. Charter
-   was cut for newsprint; Georgia is the fallback everywhere else */
+/* the outer layer belongs to tilt-spill.js, which writes its transform every
+   frame, so it holds only the shadow. clip-path on the paper would cut a
+   box-shadow off with it, so this is a drop-shadow on the unclipped parent:
+   the same scanner's shadow as the cleaning tag, a short crisp edge down and
+   to the right where the lamp catches the cut edge, and a faint lift */
 .crossframe-clip {
-  --cc-paper: #f6f1e3;
   --cc-ink: #161616;
   display: block;
   justify-self: center;
   align-self: start;
-  width: min(100%, 300px);
-  padding: 6px 9px 8px;
-  background: var(--cc-paper);
-  border: 1px solid var(--cc-ink);
-  outline: 1px dashed rgba(22, 22, 22, 0.35);
-  outline-offset: 4px;
-  box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.08);
-  transform: rotate(-1.2deg);
+  width: min(100%, 290px);
   color: var(--cc-ink);
-  font-family: Charter, "Bitstream Charter", Georgia, "Times New Roman", serif;
-  transition: transform 0.2s ease;
+  filter:
+    drop-shadow(0.5px 1.5px 0.5px rgba(0, 0, 0, 0.32))
+    drop-shadow(2px 3px 4px rgba(0, 0, 0, 0.12));
 }
 
-/* a visited ad stays in ink; the site's link blues would read as a misprint */
+/* a scanned ad stays in ink, visited or not; the site's link blues would
+   read as colour that a black and white scan cannot have */
 .crossframe-clip:visited,
 .crossframe-clip:hover {
   color: var(--cc-ink);
 }
 
-.crossframe-clip:hover {
-  transform: rotate(0deg) translateY(-1px);
-}
-
 .crossframe-clip:focus-visible {
   outline: 2px solid #2961f6;
-  outline-offset: 4px;
+  outline-offset: 5px;
 }
 
-/* the section head: heavy caps over a double rule */
+/* newsprint, scanned in greyscale: a cool pale grey rather than white, the
+   scanner's fine grain overlaid on it, the lamp a touch brighter at one end.
+   no colour anywhere, which is what separates it from the cleaning tag */
+.cc-paper {
+  display: block;
+  padding: 7px 10px 9px;
+  transform: rotate(-1.4deg);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.9' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(100deg, rgba(255, 255, 255, 0.35), transparent 40%, transparent 72%, rgba(0, 0, 0, 0.05)),
+    #e4e3df;
+  background-blend-mode: overlay, normal, normal;
+  /* cut by hand: no edge quite straight, the corners a little off square */
+  clip-path: polygon(0 2px, 18% 0.5px, 43% 1.5px, 69% 0, 100% 1.5px, calc(100% - 1px) 38%, 100% 71%,
+    calc(100% - 0.5px) calc(100% - 1px), 74% 100%, 47% calc(100% - 1.5px), 21% 100%, 1px calc(100% - 0.5px),
+    0 66%, 1px 30%);
+  transition: transform 0.2s ease;
+}
+
+.crossframe-clip:hover .cc-paper {
+  transform: rotate(-0.4deg);
+}
+
+/* everything printed takes the page's ink and is multiplied into the paper,
+   so the grain shows through it the way it does through the tag's lettering */
+.cc-head,
+.cc-ad {
+  filter: url(#ink-bleed);
+  mix-blend-mode: multiply;
+}
+
+/* the section head is set like the right-hand column's headings: heavy,
+   tracked in, over the double rule that divides a classifieds page */
 .cc-head {
   display: flex;
   align-items: baseline;
@@ -1977,31 +2004,37 @@ body.is-spilled {
   padding-bottom: 3px;
   margin-bottom: 6px;
   border-bottom: 3px double var(--cc-ink);
-  font-size: 11px;
-  font-weight: 700;
+  font-family: "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: 13px;
   line-height: 1;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
+  letter-spacing: -0.4px;
+  -webkit-text-stroke: 0.3px var(--cc-ink);
 }
 
 .cc-section {
   white-space: nowrap;
-  font-size: 9px;
-  font-weight: 400;
-  font-style: italic;
-  letter-spacing: 0.6px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  -webkit-text-stroke: 0;
+  text-transform: uppercase;
 }
 
-.cc-body {
+/* the ad itself, inside the hairline every classified gets */
+.cc-ad {
   display: flex;
   align-items: center;
   gap: 9px;
+  padding: 5px 7px;
+  border: 1px solid var(--cc-ink);
 }
 
 .cc-grid {
   flex-shrink: 0;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
 }
 
 .cc-text {
@@ -2009,20 +2042,21 @@ body.is-spilled {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 /* classified ads lead with their first words in bold caps */
 .cc-text b {
   overflow-wrap: anywhere;
-  font-size: 12.5px;
+  font-size: 11.5px;
   line-height: 1.15;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
 /* the week's title, held to two lines however long it runs */
 .cc-title {
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.25;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -2030,17 +2064,42 @@ body.is-spilled {
   overflow: hidden;
 }
 
-/* a short desktop window has about 70px under the photo, not the 90 the full
-   ad needs, so the section head goes and the ad itself stays clear of the
-   shortcuts row */
+.crossframe-clip:hover .cc-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+@supports not (filter: url(#ink-bleed)) {
+  .cc-head,
+  .cc-ad {
+    filter: none;
+  }
+}
+
+/* a short desktop window has about 70px under the photo, not the 110 the
+   full ad needs, so the section head goes, the grid shrinks and the title
+   keeps to one line, and the ad stays clear of the shortcuts row */
 @media (min-width: 1161px) and (max-height: 820px) {
   .cc-head {
     display: none;
   }
+
+  .cc-ad {
+    padding: 4px 6px;
+  }
+
+  .cc-grid {
+    width: 36px;
+    height: 36px;
+  }
+
+  .cc-title {
+    -webkit-line-clamp: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .crossframe-clip {
+  .cc-paper {
     transition: none;
   }
 }

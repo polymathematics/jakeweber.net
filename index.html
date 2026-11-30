@@ -85,23 +85,28 @@
           <figcaption></figcaption>
         </figure>
 
-        <!-- a classified ad clipped from the paper. crossframe-clip.js fills in
-             this week's title from crossframe/puzzles/index.js -->
+        <!-- a classified ad cut out of the paper and scanned in. built like the
+             cleaning tag: the outer link is what tilt-spill.js moves and what
+             casts the scanner shadow, the inner paper carries the tilt and the
+             grain. crossframe-clip.js fills in this week's title from
+             crossframe/puzzles/index.js -->
         <a class="crossframe-clip" href="/crossframe.html">
-          <span class="cc-head">classifieds <span class="cc-section">puzzles &amp; games</span></span>
-          <span class="cc-body">
-            <svg class="cc-grid" viewBox="0 0 50 50" aria-hidden="true">
-              <rect x="0.5" y="0.5" width="49" height="49" fill="#fffdf6" stroke="#161616"/>
-              <path d="M10.5 .5v49M20.5 .5v49M30.5 .5v49M40.5 .5v49M.5 10.5h49M.5 20.5h49M.5 30.5h49M.5 40.5h49" stroke="#161616" stroke-width=".7"/>
-              <path d="M0.5 0.5h10v10h-10zM40.5 0.5h9v10h-9zM20.5 20.5h10v10h-10zM0.5 40.5h10v9h-10zM40.5 40.5h9v9h-9z" fill="#161616"/>
-              <g font-family="Georgia, serif" font-size="4" fill="#161616">
-                <text x="11.8" y="4.6">1</text><text x="21.8" y="4.6">2</text><text x="31.8" y="4.6">3</text>
-                <text x="1.8" y="14.6">4</text><text x="1.8" y="24.6">5</text><text x="31.8" y="24.6">6</text>
-              </g>
-            </svg>
-            <span class="cc-text">
-              <b>solve this week's crossframe!</b>
-              <i class="cc-title"></i>
+          <span class="cc-paper">
+            <span class="cc-head">classifieds <span class="cc-section">puzzles &amp; games</span></span>
+            <span class="cc-ad">
+              <svg class="cc-grid" viewBox="0 0 50 50" aria-hidden="true">
+                <rect x="0.5" y="0.5" width="49" height="49" fill="none" stroke="#161616"/>
+                <path d="M10.5 .5v49M20.5 .5v49M30.5 .5v49M40.5 .5v49M.5 10.5h49M.5 20.5h49M.5 30.5h49M.5 40.5h49" stroke="#161616" stroke-width=".7"/>
+                <path d="M0.5 0.5h10v10h-10zM40.5 0.5h9v10h-9zM20.5 20.5h10v10h-10zM0.5 40.5h10v9h-10zM40.5 40.5h9v9h-9z" fill="#161616"/>
+                <g font-family="Arial, Helvetica, sans-serif" font-size="4" fill="#161616">
+                  <text x="11.8" y="4.6">1</text><text x="21.8" y="4.6">2</text><text x="31.8" y="4.6">3</text>
+                  <text x="1.8" y="14.6">4</text><text x="1.8" y="24.6">5</text><text x="31.8" y="24.6">6</text>
+                </g>
+              </svg>
+              <span class="cc-text">
+                <b>solve this week's crossframe!</b>
+                <span class="cc-title"></span>
+              </span>
             </span>
           </span>
         </a>
