@@ -19,10 +19,37 @@ const week = (window.CROSSFRAMED_INDEX || [])
 .pop();
 
 // no week list (or nothing out yet): the ad still works, just without a title
-if (!week){
-clip.querySelector(".cc-title").remove();
-return;
+if (week) clip.querySelector(".cc-title").textContent = "No. " + week.number + ": " + week.title;
+else clip.querySelector(".cc-title").remove();
+
+// On desktop the ad sits in the empty space under the work list. The home page
+// is exactly one window tall, so on a short window that space can be smaller
+// than the ad. Then it tries a compact version there, and failing that moves
+// under the photo of the day, which has more room, rather than running into
+// the shortcuts row. Measured rather than set by a media query because how much
+// room there is depends on how the work list wraps.
+const columns = clip.closest(".left-columns");
+const panel = columns && columns.closest(".left-top");
+const desktop = window.matchMedia("(min-width: 1161px)");
+if (!panel) return;
+
+// in order of preference; the last is used even if it doesn't quite fit
+const SPOTS = [[], ["cc-compact"], ["cc-under-photo"], ["cc-under-photo", "cc-compact"]];
+const ALL = ["cc-compact", "cc-under-photo"];
+
+function place(){
+columns.classList.remove(...ALL);
+if (!desktop.matches) return;
+for (const spot of SPOTS){
+columns.classList.remove(...ALL);
+columns.classList.add(...spot);
+// the paper's tilt pokes a pixel or two past its box, which is fine
+if (clip.getBoundingClientRect().bottom <= panel.getBoundingClientRect().bottom + 2) return;
+}
 }
 
-clip.querySelector(".cc-title").textContent = "No. " + week.number + ": " + week.title;
+place();
+window.addEventListener("resize", place);
+// web fonts and the photo can change heights after this first runs
+window.addEventListener("load", place);
 })();

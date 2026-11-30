@@ -1908,29 +1908,51 @@ body.is-spilled {
    multiplied into the paper
    ========================================================================== */
 
-/* on desktop the work list spans both rows, so the photo and the ad stack in
-   the right-hand column beside it. placed by grid line rather than source
-   order because photo-of-the-day.js re-appends the photo to .left-columns
-   whenever a window grows back past the mobile breakpoint */
+/* on desktop the ad sits in the empty space under the work list, with the
+   photo running down beside both. on a window too short for that space to
+   hold it, crossframe-clip.js first makes it compact, then if need be adds
+   .cc-under-photo and it moves into the right-hand column under the photo,
+   where there is more room.
+   placed by grid line rather than source order because photo-of-the-day.js
+   re-appends the photo to .left-columns whenever a window grows back past the
+   mobile breakpoint */
 @media (min-width: 1161px) {
   .left-columns {
     grid-template-rows: auto 1fr;
-    row-gap: 14px;
+    row-gap: 18px;
   }
 
   .left-main {
     grid-column: 1;
-    grid-row: 1 / span 2;
+    grid-row: 1;
   }
 
   .photo-of-the-day {
     grid-column: 2;
-    grid-row: 1;
+    grid-row: 1 / span 2;
   }
 
   .crossframe-clip {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 2;
+    justify-self: start;
+  }
+
+  .left-columns.cc-under-photo {
+    row-gap: 14px;
+  }
+
+  .cc-under-photo .left-main {
+    grid-row: 1 / span 2;
+  }
+
+  .cc-under-photo .photo-of-the-day {
+    grid-row: 1;
+  }
+
+  .cc-under-photo .crossframe-clip {
+    grid-column: 2;
+    justify-self: center;
   }
 }
 
@@ -1942,7 +1964,7 @@ body.is-spilled {
 .crossframe-clip {
   --cc-ink: #161616;
   display: block;
-  justify-self: center;
+  justify-self: start;
   align-self: start;
   width: min(100%, 290px);
   color: var(--cc-ink);
@@ -2076,26 +2098,25 @@ body.is-spilled {
   }
 }
 
-/* a short desktop window has about 70px under the photo, not the 110 the
-   full ad needs, so the section head goes, the grid shrinks and the title
-   keeps to one line, and the ad stays clear of the shortcuts row */
-@media (min-width: 1161px) and (max-height: 820px) {
-  .cc-head {
-    display: none;
-  }
+/* the compact ad, for a short desktop window: crossframe-clip.js adds
+   .cc-compact when the full one, about 110px, has no room to stand in either
+   spot. the section head goes, the grid shrinks and the title keeps to one
+   line, which brings it to about 70px */
+.cc-compact .cc-head {
+  display: none;
+}
 
-  .cc-ad {
-    padding: 4px 6px;
-  }
+.cc-compact .cc-ad {
+  padding: 4px 6px;
+}
 
-  .cc-grid {
-    width: 36px;
-    height: 36px;
-  }
+.cc-compact .cc-grid {
+  width: 36px;
+  height: 36px;
+}
 
-  .cc-title {
-    -webkit-line-clamp: 1;
-  }
+.cc-compact .cc-title {
+  -webkit-line-clamp: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2108,7 +2129,6 @@ body.is-spilled {
    the work list; it keeps to the left like everything else in the column */
 @media (max-width: 1160px) {
   .crossframe-clip {
-    justify-self: start;
     margin-left: 4px;
   }
 }
