@@ -203,9 +203,27 @@ body {
   pointer-events: none;
 }
 
-.potd-open:focus-visible {
+/* a second, heavier rule a few pixels outside the first, like a mount around
+   a print. it began as the focus ring and was kept for good; an outline takes
+   no space, so the box still measures exactly what it did */
+.potd-open {
   outline: 2px solid #111;
   outline-offset: 3px;
+}
+
+/* with the frame always there, keyboard focus needs its own colour to show:
+   the site's link blue */
+.potd-open:focus-visible {
+  outline-color: #2961f6;
+}
+
+/* stacked, the photo runs the full width of the column, so the outer rule
+   would stand 5px proud of the panels above and below it. pull the photo in
+   by that much and the frame lines up with their edges */
+@media (max-width: 1160px) {
+  .photo-of-the-day {
+    margin-inline: 5px;
+  }
 }
 
 /* lightbox: the photo whole and centred, floating over a dimmed page */
