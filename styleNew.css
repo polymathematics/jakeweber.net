@@ -762,13 +762,13 @@ a:hover {
 }
 
 .ct-day {
-  font-size: 22px;
+  font-size: 18px;
   letter-spacing: 0.04em;
 }
 
 .ct-year {
   align-self: flex-end;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 @supports not (filter: url(#ink-bleed)) {
