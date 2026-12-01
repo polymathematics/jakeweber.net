@@ -342,9 +342,9 @@ html:has(.potd-lightbox[open]) {
 }
 
 /* about's paragraphs used to be spaced by a <br>, a whole blank line; this is
-   a bit over half of one */
+   most of one */
 .block.about p + p {
-  margin-top: 0.8em;
+  margin-top: 1.1em;
 }
 
 ul {
