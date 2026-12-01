@@ -158,7 +158,7 @@ const projectDetails = {
   },
   "sixteen": {
     title: "MusicTalk",
-    description: "Interviews with the artists I'm listening to on Spotify.",
+    description: "Link your Spotify, get interviews and articles from your favorite artists.",
     link: "/musictalk.html"
   }
 };
