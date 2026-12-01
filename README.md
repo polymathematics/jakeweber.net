@@ -24,7 +24,10 @@ Jake Weber's personal website. 2026 version. A simplified and trimmed back versi
 only by the yearbook page, `photo-of-the-day.js` only by the home page.
 `crossframe-clip.js` fills in the home page's crossframe classified with this
 week's title, read from `crossframe/puzzles/index.js`, so it updates itself
-with every publish.
+with every publish. `home-align.js` lines the home page's "recently" heading up
+with the top of the photo of the day's frame, and shows the five shimmer
+squares above it only where they fit without making the page scroll; both
+depend on how the text wraps, so they're measured rather than set in CSS.
 
 ## Membership
 

@@ -292,7 +292,8 @@ potdOpen.style.cursor = "default";
 // belongs at the very bottom, below the right panel and above the gradient
 // footer - and that footer lives in a different container, so this cannot be
 // done by reordering in CSS alone.
-const potdDesktopSlot = document.querySelector(".left-columns");
+// a page can name a different desktop home with data-potd-slot (lab/ does)
+const potdDesktopSlot = document.querySelector("[data-potd-slot]") || document.querySelector(".left-columns");
 const potdMobileAnchor = document.querySelector(".bottom-box");
 const potdMobile = window.matchMedia("(max-width: 1160px)");
 

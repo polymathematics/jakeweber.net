@@ -2208,3 +2208,246 @@ body.is-spilled {
     margin-left: 4px;
   }
 }
+
+
+/* ==========================================================================
+   home page layout, December 2026.
+   left panel: about and recently in one column, the featured project and the
+   crossframe ad in the other. right panel: the three lists in two columns
+   with the photo of the day filling the space below them.
+   kept as one block at the end of the file because it deliberately overrides
+   the home page rules above it (the .left-columns grid, the ad's placement,
+   the right panel's spacing); home-align.js does the measuring CSS can't.
+   ========================================================================== */
+
+/* ---- right panel: three lists packed into two columns ---------------------
+   writing runs down the left; recommendations and ways to support share the
+   right. that leaves the lower part of the panel free for the photo */
+.rp-lists {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: 28px;
+  row-gap: 22px;
+  flex-shrink: 0;
+}
+
+.rp-lists .foundational {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.rp-lists .recommendations {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.rp-lists .support {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+@media (min-width: 1161px) {
+  /* the lists sit at the top; the photo takes everything below them */
+  /* :has() matches styleNew.css's selector for these, so this outranks it */
+  .right-panel[data-potd-slot]:has(.block.foundational),
+  .home-scrolls .right-panel[data-potd-slot]:has(.block.foundational) {
+    justify-content: flex-start;
+    gap: clamp(16px, 2.6vh, 26px);
+    /* the live site eases this padding off on short windows to fit three
+       spread-out lists; here it stays at the left panel's 26px whatever the
+       height, so the headings across the two panels always share a line */
+    padding-top: 26px;
+  }
+
+  .right-panel .photo-of-the-day {
+    flex: 1 1 0;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    /* room for the outer rule, which the panel's scroll box would clip */
+    padding: 5px;
+  }
+
+  .right-panel .potd-open {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  /* the box is whatever the panel leaves, not a fixed 4:3. laid over the
+     button so the photo's own proportions can't stretch the panel. the crop
+     is still worked out against the box, so it keeps to the subject */
+  .right-panel .photo-of-the-day img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .right-panel .photo-of-the-day figcaption {
+    flex-shrink: 0;
+  }
+
+  /* ---- left panel ----------------------------------------------------------
+     two columns from the top of the panel: about and work on the left,
+     Printernet, the squares and the crossframe ad on the right. both
+     columns are fixed in place, so the ad no longer hops between spots;
+     crossframe-clip.js may still add .cc-compact on a short window */
+  .left-columns,
+  .left-columns.cc-under-photo {
+    grid-template-rows: auto;
+  }
+
+  .left-columns .left-main,
+  .cc-under-photo .left-main {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 28px;
+  }
+
+  .left-side {
+    grid-column: 2;
+    grid-row: 1;
+    /* styleNew.css sets align-items: start on .left-columns; this column
+       stretches to the bottom so the ad has room to centre in */
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+  }
+
+  /* "Printernet" takes the same lift as "about", so the two headings sit on
+     one line across the gutter, and on the line of "writing" beyond it */
+  .left-side .block.featured h2 {
+    margin-top: -6px;
+    margin-bottom: 11px;
+  }
+
+  /* the ad runs the width of the column. qualified to outrank
+     styleNew.css's grid placement of it, whose align-self: center would
+     otherwise centre it in this flex column */
+  .left-columns .left-side .crossframe-clip {
+    width: 100%;
+    align-self: stretch;
+    /* centred in whatever room the column has below the caption, so the
+       whitespace sits evenly above and below it */
+    margin-block: auto;
+  }
+
+  /* a little more air between "recently" and its first item than the 5px
+     the live site squeezes it to */
+  .block.work h2 {
+    margin-bottom: 10px;
+  }
+}
+
+/* stacked on a narrow phone, one list after another as before */
+@media (max-width: 720px) {
+  .rp-lists {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    row-gap: 28px;
+  }
+
+  .rp-lists .foundational,
+  .rp-lists .recommendations,
+  .rp-lists .support {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+/* ---- featured work ------------------------------------------------------- */
+
+/* the same silver heading as work, at the same size and spacing, so the two
+   read as a pair across the gutter */
+.block.featured h2 {
+  margin: 0 0 5px;
+  font-family: "Lucida Grande", "Lucida Sans Unicode", "Myriad Pro", Helvetica, Arial, sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.6px;
+  color: #8a8a8a;
+  background-image: linear-gradient(180deg, #b8b8b8 0%, #949494 46%, #787878 54%, #a2a2a2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.85));
+}
+
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  .block.featured h2 {
+    -webkit-text-fill-color: currentColor;
+    background-image: none;
+  }
+}
+
+.featured {
+  min-width: 0;
+}
+
+/* framed exactly like the photo of the day: a 1px rule over the picture and
+   a heavier one a few pixels outside it, like a mount around a print */
+.featured-frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  outline: 2px solid #111;
+  outline-offset: 3px;
+  /* the outer rule sits 5px out; keep it off the heading above */
+  margin-top: 10px;
+}
+
+.featured-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid #111;
+  pointer-events: none;
+}
+
+.featured-frame:focus-visible {
+  outline-color: #2961f6;
+}
+
+.featured-frame img {
+  display: block;
+  width: 100%;
+  /* a little shorter than square: the column keeps its width, so the frame
+     still meets both edges, and the room saved goes below the caption */
+  aspect-ratio: 6 / 5;
+  object-fit: cover;
+  object-position: 50% 62%;
+  background: #e8e8e8;
+}
+
+/* body text, the same as the about paragraphs */
+.block.featured .featured-caption {
+  margin: 13px 0 0;
+  /* centred under the photo, as the photo of the day's caption is */
+  text-align: center;
+}
+
+@media (max-width: 1160px) {
+  .featured {
+    margin-inline: 5px;
+  }
+}
+
+/* the two left columns keep their spacing when they stack, too */
+.left-side {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+
+/* stacked, the column is the full width of the window, where a square
+   photo would fill the screen; it goes back to the photo of the day's 4:3 */
+@media (max-width: 1160px) {
+  .featured-frame img {
+    aspect-ratio: 4 / 3;
+  }
+}
