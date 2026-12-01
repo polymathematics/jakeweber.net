@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:site" content="@onlyfootnotes">
+  <meta name="twitter:title" content="music talk">
+  <meta name="twitter:description" content="written and podcast interviews with the artists I listen to most on Spotify.">
+  <meta name="og:description" content="written and podcast interviews with the artists I listen to most on Spotify.">
+  <link rel="shortcut icon" type="image/x-icon" href="images/shortcut.png">
+  <title>music talk — jake weber</title>
+  <!-- like the payphone, the hovertone and iPodify, music talk carries its
+       own styles. it keeps the original's look: black and white cards with a
+       hard shadow that flip to black when you point at them -->
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+    }
+
+    body {
+      background: #fff;
+      color: #000;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      padding-bottom: 96px;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* ---------- header ---------- */
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 28px 0 20px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .logo svg {
+      width: 52px;
+      height: 52px;
+      flex: none;
+    }
+
+    .logo b {
+      display: block;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1;
+    }
+
+    .logo small {
+      display: block;
+      margin-top: 5px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .corner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .built {
+      margin: 0;
+      max-width: 300px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: right;
+    }
+
+    .built span {
+      font-weight: 400;
+    }
+
+    .built a {
+      color: inherit;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      background: #fff;
+      color: #000;
+      border: 2px solid #000;
+      border-radius: 4px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 3px 3px #3d3d3d;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover,
+    .btn[aria-pressed="true"] {
+      background: #000;
+      color: #fff;
+    }
+
+    .btn:active {
+      box-shadow: 1px 1px #3d3d3d;
+      transform: translate(2px, 2px);
+    }
+
+    /* ---------- the box that says whose artists these are ---------- */
+
+    .box {
+      border: 2px solid #000;
+      border-radius: 4px;
+      padding: 16px;
+      box-shadow: 5px 5px #3d3d3d;
+      margin-bottom: 24px;
+    }
+
+    .who-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .who-head p {
+      margin: 0;
+      font-size: 17px;
+      max-width: 34em;
+    }
+
+    .who-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* recent / enduring: one bordered pill split in two */
+    .span-toggle {
+      display: flex;
+      border: 2px solid #000;
+      border-radius: 4px;
+      box-shadow: 3px 3px #3d3d3d;
+      overflow: hidden;
+    }
+
+    .span-toggle button {
+      background: #fff;
+      border: 0;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .span-toggle button + button {
+      border-left: 2px solid #000;
+    }
+
+    .span-toggle button[aria-pressed="true"] {
+      background: #000;
+      color: #fff;
+    }
+
+    .span-toggle button[aria-pressed="false"]:hover {
+      background: #ccf0ff;
+    }
+
+    .artists {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+      gap: 12px;
+    }
+
+    .artist {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .artist .pic {
+      display: block;
+      aspect-ratio: 1;
+      border: 2px solid #000;
+      background: #eee center / cover no-repeat;
+      font-size: 36px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      transition: filter 0.15s;
+    }
+
+    .artist span:last-child {
+      display: block;
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .artist:hover .pic {
+      filter: grayscale(40%);
+    }
+
+    .artist[aria-pressed="true"] .pic {
+      box-shadow: 4px 4px #000;
+      transform: translate(-2px, -2px);
+    }
+
+    .artists.filtered .artist[aria-pressed="false"] {
+      opacity: 0.45;
+    }
+
+    .refresh-code {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      font: 12px/1.4 ui-monospace, Menlo, monospace;
+    }
+
+    .notice {
+      margin: 0 0 24px;
+      padding: 12px 16px;
+      border: 2px dashed #000;
+      border-radius: 4px;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    /* ---------- episodes ---------- */
+
+    .feed-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 22px;
+    }
+
+    .feed-head > button {
+      background: none;
+      border: 0;
+      padding: 0;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .kinds {
+      margin: 0 0 14px auto;
+    }
+
+    .kinds button {
+      font-size: 14px;
+      padding: 5px 10px;
+    }
+
+    .episodes {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .ep {
+      display: grid;
+      grid-template-columns: 64px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      background: #fff;
+      border: 2px solid #000;
+      border-radius: 4px;
+      padding: 10px;
+      margin: 0 0 14px;
+      box-shadow: 5px 5px #3d3d3d;
+    }
+
+    .ep:hover {
+      background: #000;
+      color: #fff;
+      border-color: #ccf0ff;
+    }
+
+    .ep img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      display: block;
+      background: #ddd;
+    }
+
+    .mag {
+      width: 64px;
+      height: 64px;
+      display: grid;
+      place-items: center;
+      background: #000;
+      color: #fff;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .ep:hover .mag {
+      background: #fff;
+      color: #000;
+    }
+
+    .ep-body {
+      min-width: 0;
+    }
+
+    .ep-title {
+      color: inherit;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-decoration: none;
+    }
+
+    .ep-title:hover {
+      text-decoration: underline;
+    }
+
+    .ep-meta,
+    .ep-desc {
+      margin: 4px 0 0;
+      font-size: 13px;
+    }
+
+    .ep-desc {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      opacity: 0.75;
+      line-height: 1.35;
+    }
+
+    .tag {
+      display: inline-block;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      padding: 0 5px;
+      font-weight: 700;
+    }
+
+    .ep-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ep:hover .btn {
+      box-shadow: 3px 3px #ccf0ff;
+    }
+
+    .ep.playing .play {
+      background: #000;
+      color: #fff;
+    }
+
+    .ep:hover.playing .play {
+      background: #fff;
+      color: #000;
+    }
+
+    .save {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .save svg {
+      width: 22px;
+      height: 30px;
+    }
+
+    .save path {
+      fill: transparent;
+      stroke: currentColor;
+      stroke-width: 2.4;
+    }
+
+    .save[aria-pressed="true"] path {
+      fill: currentColor;
+    }
+
+    .empty,
+    .loading {
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .loading::after {
+      content: "";
+      animation: dots 1.2s steps(4) infinite;
+    }
+
+    @keyframes dots {
+      0% { content: ""; }
+      25% { content: "."; }
+      50% { content: ".."; }
+      75% { content: "..."; }
+    }
+
+    .more {
+      font-size: 15px;
+    }
+
+    .more a {
+      color: inherit;
+    }
+
+    /* ---------- player ---------- */
+
+    .player {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #000;
+      color: #fff;
+      border-top: 2px solid #ccf0ff;
+      z-index: 5;
+    }
+
+    .player .wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+
+    .player img {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      flex: none;
+    }
+
+    .player .now {
+      min-width: 0;
+      flex: 1 1 200px;
+      font-size: 14px;
+    }
+
+    .player .now b,
+    .player .now span {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player .now a {
+      color: #ccf0ff;
+    }
+
+    .player audio {
+      flex: 2 1 260px;
+      min-width: 0;
+      height: 40px;
+    }
+
+    .player .close {
+      background: none;
+      border: 0;
+      color: #fff;
+      font-size: 26px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    footer {
+      margin: 40px 0 0;
+      font-size: 13px;
+    }
+
+    footer a {
+      color: inherit;
+    }
+
+    @media (max-width: 560px) {
+      .logo b { font-size: 28px; }
+      header { flex-direction: column; align-items: stretch; gap: 14px; padding-top: 16px; }
+      .corner { display: contents; }
+      .built { order: -1; align-self: flex-end; }
+      .tabs { align-self: flex-start; }
+      .artists { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 10px; }
+      .artist .pic { font-size: 24px; }
+      .artist span:last-child { font-size: 11px; }
+      .ep { grid-template-columns: 48px 1fr; }
+      .ep img, .ep .mag { width: 48px; height: 48px; }
+      .ep .mag { font-size: 20px; }
+      .ep-actions { grid-column: 1 / -1; }
+      .ep-title { font-size: 17px; }
+      .player .wrap { flex-wrap: wrap; gap: 8px 12px; }
+      .player img { display: none; }
+      .player audio { flex-basis: 100%; order: 3; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <a class="logo" href="musictalk.html">
+        <svg viewBox="0 0 52 52" aria-hidden="true">
+          <path d="M44 9v35H9" fill="none" stroke="#000" stroke-width="3.5" />
+          <rect x="1" y="1" width="38" height="38" rx="2.5" />
+          <path d="M15.5 12.5l14-3v16" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" />
+          <path d="M15.5 12.5v17" fill="none" stroke="#fff" stroke-width="3" />
+          <ellipse cx="12" cy="29.5" rx="4.6" ry="3.6" fill="#fff" />
+          <ellipse cx="26" cy="25.5" rx="4.6" ry="3.6" fill="#fff" />
+        </svg>
+        <span><b>music talk</b><small>interviews with the artists I listen to</small></span>
+      </a>
+      <div class="corner">
+        <p class="built">built in 2024<br>
+          <span>work at spotify? <a href="mailto:jacobweber530@gmail.com?subject=music%20talk">help me</a> bring music talk to more people!</span></p>
+        <nav class="tabs">
+          <button class="btn" type="button" data-tab="feed" aria-pressed="true">interviews</button>
+          <button class="btn" type="button" data-tab="saved" aria-pressed="false">saved (<span id="saved-count">0</span>)</button>
+        </nav>
+      </div>
+    </header>
+
+    <section class="box">
+      <div class="who-head">
+        <p id="who-text">The artists I've had on repeat this past month.</p>
+        <div class="who-actions" id="who-actions"></div>
+      </div>
+      <ul class="artists" id="artists"></ul>
+    </section>
+
+    <p class="notice" id="notice" hidden></p>
+    <section class="box refresh" id="refresh" hidden></section>
+
+    <main>
+      <section id="feed">
+        <div class="feed-head">
+          <h2 id="feed-title">Recent interviews</h2>
+          <button type="button" id="show-all" hidden>show every artist</button>
+          <div class="span-toggle kinds" role="group" aria-label="which interviews">
+            <button type="button" data-kind="all" aria-pressed="true">everything</button>
+            <button type="button" data-kind="read" aria-pressed="false">reading</button>
+            <button type="button" data-kind="listen" aria-pressed="false">listening</button>
+          </div>
+        </div>
+        <ol class="episodes" id="episodes"></ol>
+        <p class="loading" id="loading">Finding interviews</p>
+        <p class="more" id="more" hidden></p>
+      </section>
+
+      <section id="saved" hidden>
+        <h2>Saved for later</h2>
+        <ol class="episodes" id="saved-list"></ol>
+        <p class="empty" id="saved-empty">Nothing saved yet. Press the bookmark on an interview to keep it here. Saved
+          interviews stay in this browser.</p>
+      </section>
+    </main>
+
+    <footer>
+      music talk finds written interviews in Aquarium Drunkard, The Quietus, PopMatters, Northern Transmissions,
+      Clash, Treble, Magnet, Consequence and Mixdown, podcast interviews through Apple Podcasts search, and my
+      top artists through
+      <a href="https://www.spotify.com" target="_blank" rel="noopener noreferrer">Spotify</a>.
+    </footer>
+  </div>
+
+  <div class="player" id="player" hidden>
+    <div class="wrap">
+      <img id="np-art" alt="">
+      <div class="now">
+        <b id="np-title"></b>
+        <span id="np-show"></span>
+      </div>
+      <audio id="audio" controls preload="none"></audio>
+      <button class="close" type="button" id="np-close" aria-label="stop and close the player">×</button>
+    </div>
+  </div>
+
+  <script>
+    /* ---------- my artists ----------
+       music talk always shows my Spotify top artists. a static page can't
+       hold a live Spotify connection without publishing the sign-in for
+       anyone to copy, so the lists are a snapshot written in here, refreshed
+       from musictalk.html#refresh (see "refreshing" below). "recent" is
+       Spotify's last four weeks and "enduring" its past year. photos are the
+       artists' own Spotify pictures, and an artist whose name is a common
+       word can carry a person to search for instead, like Destroyer's Dan
+       Bejar */
+
+    const MINE = {
+      updated: "2026-12-01",
+      recent: [
+        { name: "Sam and Louise Sullivan", image: "https://i.scdn.co/image/ab67616100005174c99c52a59101afa09df1666f", url: "https://open.spotify.com/artist/2pI9qPV311bnXUoJHhdtqF" },
+        { name: "Star Moles", image: "https://i.scdn.co/image/ab67616100005174d378b48ca8b582bc47872c8c", url: "https://open.spotify.com/artist/2E5hF0ef37SEkbFT7JItSf" },
+        { name: "Way Dynamic", image: "https://i.scdn.co/image/ab6761610000517483d0f86e3fa5efa6ce78ef87", url: "https://open.spotify.com/artist/10aehkZWLg2dqDftjp5SXk" },
+        { name: "Big Thief", image: "https://i.scdn.co/image/ab67616100005174b2be573b9d9ca2bf7f113d92", url: "https://open.spotify.com/artist/5QdyldG4Fl4TPiOIeMNpBZ" },
+        { name: "Neil Young", image: "https://i.scdn.co/image/ab67616100005174bae8276dffd864ebac759b76", url: "https://open.spotify.com/artist/6v8FB84lnmJs434UJf2Mrm" },
+        { name: "Andy Shauf", image: "https://i.scdn.co/image/ab67616100005174f2720d8a3fb07c02d24cb75c", url: "https://open.spotify.com/artist/5mFKYdmiYwNJTDtSzgFyQx" },
+        { name: "The Beatles", image: "https://i.scdn.co/image/ab67616100005174357fdaf56c64a36a36741538", url: "https://open.spotify.com/artist/3WrFJ7ztbogyGnTHbHJFl2" },
+        { name: "Cameron Winter", image: "https://i.scdn.co/image/ab6761610000517470fea1b7a7a5c70c895109dc", url: "https://open.spotify.com/artist/0kGweFvHWUfh6oLnookVeO" },
+      ],
+      enduring: [
+        { name: "Michael Nau", image: "https://i.scdn.co/image/ab67616100005174c60ed235a005c3236adb9d63", url: "https://open.spotify.com/artist/1VfgWum48nwYJcCfdPwWgs" },
+        { name: "Dr. Dog", image: "https://i.scdn.co/image/ab67616100005174f69c7df75d2eadb22b4bf64d", url: "https://open.spotify.com/artist/4mLJ3XfOM5FPjSAWdQ2Jk7" },
+        { name: "HAIM", image: "https://i.scdn.co/image/ab6761610000517409f7ea29906a367f0648e0bc", url: "https://open.spotify.com/artist/4Ui2kfOqGujY81UcPrb5KE" },
+        { name: "Wilco", image: "https://i.scdn.co/image/ab67616100005174b990b82996651d23ab4df7e8", url: "https://open.spotify.com/artist/2QoU3awHVdcHS8LrZEKvSM" },
+        { name: "Vampire Weekend", image: "https://i.scdn.co/image/ab676161000051740bb49b0b71ab3f5871860617", url: "https://open.spotify.com/artist/5BvJzeQpmsdsFp4HGUYUEx" },
+        { name: "The Beatles", image: "https://i.scdn.co/image/ab67616100005174357fdaf56c64a36a36741538", url: "https://open.spotify.com/artist/3WrFJ7ztbogyGnTHbHJFl2" },
+        { name: "Big Thief", image: "https://i.scdn.co/image/ab67616100005174b2be573b9d9ca2bf7f113d92", url: "https://open.spotify.com/artist/5QdyldG4Fl4TPiOIeMNpBZ" },
+        { name: "Way Dynamic", image: "https://i.scdn.co/image/ab6761610000517483d0f86e3fa5efa6ce78ef87", url: "https://open.spotify.com/artist/10aehkZWLg2dqDftjp5SXk" },
+      ],
+    };
+
+    const SPANS = {
+      recent: { range: "short_term", label: "recent", text: "The artists I've had on repeat this past month." },
+      enduring: { range: "long_term", label: "enduring", text: "The artists I've kept coming back to all year." },
+    };
+
+    const store = {
+      get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+      drop(k) { try { localStorage.removeItem(k); } catch (e) {} },
+    };
+
+    /* ---------- finding interviews ----------
+       the original searched Google for "<artist> musician interview", which
+       needed a paid key and has since been switched off. now there are two
+       free sources, both open to any page:
+       - written interviews from music magazines that run on WordPress,
+         whose sites answer searches. each search stays inside the
+         magazine's own interviews section, so news posts don't creep in
+       - podcast interviews from Apple's podcast search, which can be
+         played right here. that is a plain text search, so its results
+         get trimmed to music shows that actually name the artist */
+
+    // [name shown on the card, site, its interviews section]. BrooklynVegan
+    // and Alternative Press also answer but ignore the section and send news
+    const MAGAZINES = [
+      ["Aquarium Drunkard", "aquariumdrunkard.com", "categories=382"],
+      ["The Quietus", "thequietus.com", "categories=55"],
+      ["PopMatters", "www.popmatters.com", "categories=5497"],
+      ["Northern Transmissions", "www.northerntransmissions.com", "categories=36165"],
+      ["Clash", "www.clashmusic.com", "tags=61"],
+      ["Treble", "www.treblezine.com", "categories=35"],
+      ["Magnet", "www.magnetmagazine.com", "categories=1"],
+      ["Consequence", "consequence.net", "categories=654310303,609205554"],
+      ["Mixdown", "www.mixdownmag.com.au", "categories=61015"],
+    ];
+
+    const MUSIC_GENRES = new Set(["1310", "1523", "1524", "1525"]); // music, commentary, history, interviews
+    const TALKY = /\b(interview|interviews|conversation|in conversation|talks?|chats?|q&a|speaks|sits down|session|guest)\b/i;
+    const DAY = 24 * 60 * 60 * 1000;
+    const PER_KIND = 10;
+
+    const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    // text from a feed or a magazine can carry markup and entities; parsing
+    // it as an inert document and keeping only the text is the safe way out
+    const plain = (html) =>
+      (new DOMParser().parseFromString(html || "", "text/html").body.textContent || "").replace(/\s+/g, " ").trim();
+
+    // does this text really mean the artist? a band name like Kurt Vile's is
+    // safe, but common words turn up inside other names (Pig Destroyer,
+    // KISS' Destroyer, "Eye of the Destroyer"), so a mention only counts
+    // when the word before it isn't a capitalized name, a possessive, "the",
+    // or an opening quote, and the word after it isn't "of"
+    // someone else's possessive in front ("Adam Clayton's Haim interview")
+    // rules a mention out too, unless it's the band's own ("Destroyer's Dan
+    // Bejar", when owner is Destroyer)
+    function mentions(text, name, owner = "") {
+      const re = new RegExp("(^|[^\\w'‘\"“])(" + escapeRe(name) + ")(?![\\w])", "gi");
+      const ok = /^(with|and|feat|ft|w|of|from|by|guests?|featuring|interviews?|meet|meets|talks?|welcome|welcomes|on|ep|episode|re|about|i|a|in|at|to)$/i;
+      for (const m of text.matchAll(re)) {
+        const before = text.slice(0, m.index + m[1].length).trimEnd();
+        const after = text.slice(m.index + m[0].length);
+        const token = (before.match(/\S+$/) || [""])[0];
+        const word = (token.match(/[A-Za-z]+$/) || [""])[0];
+        if (/^\s+of\b/i.test(after)) continue;
+        if (/['’]$/.test(token)) continue;
+        if (/['’]s$/i.test(token) && (!owner || !new RegExp("\\b" + escapeRe(owner) + "['’]s$", "i").test(before))) continue;
+        if (/^the$/i.test(word) && !/^the\b/i.test(name)) continue;
+        if (/^[A-Z]/.test(word) && !ok.test(word)) continue;
+        return true;
+      }
+      return false;
+    }
+
+    // a slow magazine shouldn't hold up the rest
+    async function getJSON(url, ms = 8000) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: ctl.signal });
+        if (!res.ok) throw new Error(res.status);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    /* written: a post counts when its headline names the artist, which
+       leaves out interviews with other people who only mention them. ones
+       that are plainly about the artist ("Kurt Vile :: The Aquarium Drunkard
+       Interview", "a conversation with Destroyer's Dan Bejar") go first */
+
+    // "with Wilco's Jeff Tweedy" in an interview with someone else doesn't
+    // count, but "Destroyer's Dan Bejar" does when he's who we searched for
+    const leads = (title, name, person) => {
+      const n = escapeRe(name);
+      const own = person ? "|" + n + "['’]s " + escapeRe(person) : "";
+      return new RegExp("^(an? |the )?" + n + "\\b(?!['’]s)|\\bwith " + n + "\\b(?!['’]s)" + own, "i").test(title);
+    };
+
+    async function magazine([label, host, section], artist, who) {
+      const posts = await getJSON(`https://${host}/wp-json/wp/v2/posts?` + section + "&" + new URLSearchParams({
+        search: who, per_page: 20, _fields: "id,title,link,date,excerpt",
+      }));
+      const found = [];
+      for (const p of Array.isArray(posts) ? posts : []) {
+        const title = plain(p.title && p.title.rendered);
+        if (!mentions(title, who, artist) && !mentions(title, artist)) continue;
+        found.push({
+          kind: "read",
+          id: host + "/" + p.id,
+          title,
+          show: label,
+          date: p.date || "",
+          url: p.link,
+          desc: plain(p.excerpt && p.excerpt.rendered).replace(/\s*(\[…\]|…|Continue reading.*)$/i, "…").slice(0, 300),
+          artist,
+          score: (TALKY.test(title) ? 1 : 0) + (leads(title, artist, who !== artist && who) || leads(title, who) ? 2 : 0),
+        });
+      }
+      return found;
+    }
+
+    async function written(artist, who) {
+      const lists = await Promise.allSettled(MAGAZINES.map((m) => magazine(m, artist, who)));
+      return lists.flatMap((l) => (l.status === "fulfilled" ? l.value : []));
+    }
+
+    /* listening: an episode counts when its title names the artist, or when
+       it is plainly an interview and its notes name them. that leaves out
+       radio shows that only played a song */
+
+    async function itunes(term) {
+      const data = await getJSON("https://itunes.apple.com/search?" + new URLSearchParams({
+        term, entity: "podcastEpisode", limit: 50,
+      }));
+      return data.results || [];
+    }
+
+    // feeds read out by a synthetic voice, which pad the search results
+    const AI_HOSTED = /\b(I'?m an AI|AI[- ]host(ed)?|AI[- ]generated|artificial intelligence host)\b/i;
+
+    function toEpisode(r, artist, who) {
+      const title = r.trackName || "";
+      const notes = plain(r.description);
+      if (AI_HOSTED.test(notes)) return null;
+      const named = mentions(title, who, artist);
+      const talky = TALKY.test(title);
+      if (!named && !(talky && mentions(notes, who, artist))) return null;
+      let score = 0;
+      if (named) score += 3;
+      if (talky) score += 2;
+      if ((r.genres || []).some((g) => g.id === "1525")) score += 1;
+      return {
+        kind: "listen",
+        id: String(r.trackId),
+        title,
+        show: r.collectionName || "",
+        date: r.releaseDate || "",
+        ms: r.trackTimeMillis || 0,
+        art: r.artworkUrl160 || r.artworkUrl600 || "",
+        url: r.trackViewUrl || r.collectionViewUrl || "",
+        audio: (r.episodeUrl || "").replace(/^http:/, "https:"),
+        desc: plain(r.shortDescription || r.description).slice(0, 300),
+        artist,
+        score,
+      };
+    }
+
+    async function listening(artist, who) {
+      const seen = new Set();
+      const found = [];
+      for (const term of [who + " interview", who]) {
+        for (const r of await itunes(term)) {
+          if (seen.has(r.trackId)) continue;
+          seen.add(r.trackId);
+          if (!(r.genres || []).some((g) => MUSIC_GENRES.has(g.id))) continue;
+          const e = toEpisode(r, artist, who);
+          if (e) found.push(e);
+        }
+        if (found.length >= 4) break;
+      }
+      return found;
+    }
+
+    // best first, then newest, dropping repeats (the same episode is often
+    // listed under two feeds of one show)
+    function tidy(items) {
+      const titles = new Set();
+      return items
+        .sort((a, b) => b.score - a.score || b.date.localeCompare(a.date))
+        .filter((e) => {
+          const k = e.title.toLowerCase();
+          if (titles.has(k)) return false;
+          titles.add(k);
+          return true;
+        })
+        .slice(0, PER_KIND);
+    }
+
+    // results are kept for a day so a reload doesn't search everything again.
+    // an artist with a common-word name can carry a person to search for
+    // instead, like Destroyer's Dan Bejar. the two kinds take turns, so an
+    // artist's first few always include something to read and to hear
+    async function interviewsFor(a) {
+      const artist = a.name;
+      const who = a.person || a.name;
+      const key = "musictalk-v2:" + who.toLowerCase();
+      const cached = store.get(key);
+      if (cached && Date.now() - cached.t < DAY) return cached.items;
+
+      const [reads, listens] = await Promise.all([
+        written(artist, who),
+        listening(artist, who).catch(() => []),
+      ]);
+      const r = tidy(reads);
+      const l = tidy(listens);
+      const items = [];
+      for (let i = 0; i < Math.max(r.length, l.length); i++) {
+        if (r[i]) items.push(r[i]);
+        if (l[i]) items.push(l[i]);
+      }
+      store.set(key, { t: Date.now(), items });
+      return items;
+    }
+
+    /* ---------- refreshing ----------
+       musictalk.html#refresh signs me in to Spotify, fetches both lists and
+       shows them ready to paste over MINE. it uses Spotify's PKCE sign-in,
+       which needs no secret, and keeps nothing afterwards. Spotify only
+       sends people back to addresses listed on the app in its developer
+       dashboard, and only lets my own account in */
+
+    const CLIENT_ID = "7122cdff60dc4dc6b92f23942722ed3a";
+    const REDIRECT = location.origin + location.pathname;
+
+    const base64url = (bytes) =>
+      btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+    async function signIn() {
+      const verifier = base64url(crypto.getRandomValues(new Uint8Array(64)));
+      const state = base64url(crypto.getRandomValues(new Uint8Array(16)));
+      const challenge = base64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+      sessionStorage.setItem("musictalk-verifier", verifier);
+      sessionStorage.setItem("musictalk-state", state);
+      location.assign("https://accounts.spotify.com/authorize?" + new URLSearchParams({
+        response_type: "code",
+        client_id: CLIENT_ID,
+        scope: "user-top-read",
+        redirect_uri: REDIRECT,
+        code_challenge_method: "S256",
+        code_challenge: challenge,
+        state,
+      }));
+    }
+
+    // coming back from Spotify's sign-in page with a code to trade in
+    async function finishSignIn() {
+      const params = new URLSearchParams(location.search);
+      if (!params.has("code") && !params.has("error")) return null;
+      history.replaceState(null, "", location.pathname);
+      if (params.get("error")) throw new Error(params.get("error"));
+      if (params.get("state") !== sessionStorage.getItem("musictalk-state")) throw new Error("state mismatch");
+      const res = await fetch("https://accounts.spotify.com/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: CLIENT_ID,
+          grant_type: "authorization_code",
+          code: params.get("code"),
+          redirect_uri: REDIRECT,
+          code_verifier: sessionStorage.getItem("musictalk-verifier"),
+        }),
+      });
+      sessionStorage.removeItem("musictalk-verifier");
+      if (!res.ok) throw new Error("token " + res.status);
+      return (await res.json()).access_token;
+    }
+
+    async function topArtists(access, range) {
+      const res = await fetch("https://api.spotify.com/v1/me/top/artists?limit=8&time_range=" + range, {
+        headers: { Authorization: "Bearer " + access },
+      });
+      if (!res.ok) throw new Error("spotify " + res.status);
+      // keep the person to search for when an artist is still on the list
+      const known = new Map([...MINE.recent, ...MINE.enduring].map((a) => [a.url, a.person]));
+      return (await res.json()).items.map((a) => {
+        const url = a.external_urls.spotify;
+        const image = ((a.images || []).find((i) => i.width && i.width <= 320) || (a.images || [])[0] || {}).url || "";
+        return known.get(url) ? { name: a.name, person: known.get(url), image, url } : { name: a.name, image, url };
+      });
+    }
+
+    // the new lists go on the page straight away, and into a box as code
+    async function refresh(access) {
+      const fresh = {
+        updated: new Date().toISOString().slice(0, 10),
+        recent: await topArtists(access, SPANS.recent.range),
+        enduring: await topArtists(access, SPANS.enduring.range),
+      };
+      Object.assign(MINE, fresh);
+      const line = (a) => "        " + JSON.stringify(a).replace(/^\{"/, '{ ').replace(/":/g, ": ").replace(/,"/g, ", ").replace(/\}$/, " }") + ",";
+      const code = [
+        "    const MINE = {",
+        `      updated: "${fresh.updated}",`,
+        "      recent: [", ...fresh.recent.map(line), "      ],",
+        "      enduring: [", ...fresh.enduring.map(line), "      ],",
+        "    };",
+      ].join("\n");
+      const box = el("textarea", { className: "refresh-code", readOnly: true, value: code, rows: 12 });
+      const panel = $("refresh");
+      panel.hidden = false;
+      panel.append(
+        el("p", { textContent: "Fresh from Spotify. Paste this over MINE in musictalk.html and push it to update the live page." }),
+        box,
+        el("button", { className: "btn", type: "button", textContent: "copy", onclick: () => { box.select(); navigator.clipboard.writeText(code).catch(() => document.execCommand("copy")); } }),
+      );
+    }
+
+    /* ---------- page ---------- */
+
+    const $ = (id) => document.getElementById(id);
+    const el = (tag, props = {}, ...kids) => {
+      const n = Object.assign(document.createElement(tag), props);
+      n.append(...kids);
+      return n;
+    };
+
+    const SPAN_KEY = "musictalk-span";
+    let span = SPANS[store.get(SPAN_KEY)] ? store.get(SPAN_KEY) : "recent";
+    let artists = MINE[span];
+    let filter = null;
+    let results = {};
+    let loadId = 0;
+    let playing = null;
+
+    const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric" }) : "";
+    const fmtLength = (ms) => ms ? Math.max(1, Math.round(ms / 60000)) + " min" : "";
+
+    function notice(text) {
+      $("notice").hidden = !text;
+      $("notice").textContent = text || "";
+    }
+
+    function renderWho() {
+      $("who-text").textContent = SPANS[span].text;
+      const actions = $("who-actions");
+      actions.innerHTML = "";
+      const toggle = el("div", { className: "span-toggle", role: "group", ariaLabel: "which of my top artists" });
+      for (const key of Object.keys(SPANS)) {
+        const b = el("button", { type: "button", textContent: SPANS[key].label, onclick: () => switchSpan(key) });
+        b.setAttribute("aria-pressed", String(key === span));
+        toggle.append(b);
+      }
+      actions.append(toggle);
+
+      const list = $("artists");
+      list.innerHTML = "";
+      list.classList.toggle("filtered", !!filter);
+      for (const a of artists) {
+        const pic = el("span", { className: "pic" });
+        if (a.image) pic.style.backgroundImage = `url("${a.image}")`;
+        else pic.textContent = a.name.charAt(0);
+        const btn = el("button", {
+          className: "artist", type: "button",
+          title: "only interviews with " + a.name,
+          onclick: () => setFilter(filter === a.name ? null : a.name),
+        }, pic, el("span", { textContent: a.name }));
+        btn.setAttribute("aria-pressed", String(filter === a.name));
+        list.append(el("li", {}, btn));
+      }
+    }
+
+    function useArtists(list) {
+      artists = list;
+      filter = null;
+      results = {};
+      renderWho();
+      loadAll();
+    }
+
+    function switchSpan(key) {
+      if (key === span) return;
+      span = key;
+      store.set(SPAN_KEY, key);
+      useArtists(MINE[key]);
+    }
+
+    // look the artists up a couple at a time, showing each as it arrives
+    async function loadAll() {
+      const id = ++loadId;
+      renderFeed();
+      const queue = [...artists];
+      const worker = async () => {
+        while (queue.length && id === loadId) {
+          const a = queue.shift();
+          try {
+            results[a.name] = await interviewsFor(a);
+          } catch (e) {
+            results[a.name] = [];
+          }
+          if (id === loadId) renderFeed();
+        }
+      };
+      await Promise.all([worker(), worker()]);
+    }
+
+    // everyone together: take turns between artists so one prolific artist
+    // doesn't fill the page, four each at most
+    function feedItems() {
+      const pick = (items) => (kind === "all" ? items : items.filter((e) => e.kind === kind));
+      if (filter) return pick(results[filter] || []);
+      const lists = artists.map((a) => pick(results[a.name] || []).slice(0, 4));
+      const out = [];
+      for (let i = 0; i < 4; i++) for (const l of lists) if (l[i]) out.push(l[i]);
+      // and alternate reading with listening down the page
+      const reads = out.filter((e) => e.kind === "read");
+      const listens = out.filter((e) => e.kind !== "read");
+      const mixed = [];
+      for (let i = 0; i < Math.max(reads.length, listens.length); i++) {
+        if (reads[i]) mixed.push(reads[i]);
+        if (listens[i]) mixed.push(listens[i]);
+      }
+      return mixed;
+    }
+
+    function renderFeed() {
+      const items = feedItems();
+      const pending = filter ? !(filter in results) : artists.some((a) => !(a.name in results));
+      $("feed-title").textContent = filter ? "Interviews with " + filter : "Recent interviews";
+      $("show-all").hidden = !filter;
+      $("loading").hidden = !pending;
+      const list = $("episodes");
+      list.innerHTML = "";
+      items.forEach((e) => list.append(episodeRow(e)));
+
+      const more = $("more");
+      more.innerHTML = "";
+      const who = filter ? artists.find((a) => a.name === filter) : artists.length === 1 ? artists[0] : null;
+      if (!pending && !items.length) {
+        const what = { all: "interviews", read: "written interviews", listen: "podcast interviews" }[kind];
+        more.append(filter
+          ? "No " + what + " with " + filter + " turned up. "
+          : "No " + what + " turned up for these artists. ");
+      }
+      if (who) {
+        const q = who.person ? `"${who.person}" ${who.name} interview` : `"${who.name}" interview`;
+        more.append(el("a", {
+          href: "https://www.google.com/search?" + new URLSearchParams({ q }),
+          target: "_blank", rel: "noopener noreferrer",
+          textContent: "Search the web for more interviews with " + who.name,
+        }));
+      } else if (!pending) {
+        more.append("Pick an artist to see all of their interviews.");
+      }
+      more.hidden = !more.childNodes.length;
+    }
+
+    // a magazine's initials stand in for cover art: Aquarium Drunkard is AD
+    const initials = (name) => name.replace(/^the\s+/i, "").match(/[A-Z]/g).slice(0, 2).join("");
+
+    function episodeRow(e, { removable = false } = {}) {
+      const img = e.kind === "read"
+        ? el("span", { className: "mag", textContent: initials(e.show), ariaHidden: "true" })
+        : el("img", { src: e.art, alt: "", loading: "lazy", width: 64, height: 64 });
+      const meta = [e.show, fmtDate(e.date), fmtLength(e.ms)].filter(Boolean).join(" · ");
+      const body = el("div", { className: "ep-body" },
+        el("a", { className: "ep-title", href: e.url, target: "_blank", rel: "noopener noreferrer", textContent: e.title }),
+        el("p", { className: "ep-meta" }, meta + " ", el("span", { className: "tag", textContent: e.artist })),
+      );
+      if (e.desc) body.append(el("p", { className: "ep-desc", textContent: e.desc }));
+
+      const actions = el("div", { className: "ep-actions" });
+      if (e.kind === "read") {
+        actions.append(el("a", { className: "btn play", href: e.url, target: "_blank", rel: "noopener noreferrer", textContent: "read ↗" }));
+      } else if (e.audio) {
+        actions.append(el("button", {
+          className: "btn play", type: "button",
+          textContent: playing && playing.id === e.id ? "playing" : "▶ listen",
+          onclick: () => play(e),
+        }));
+      }
+      const save = el("button", { className: "save", type: "button" });
+      save.innerHTML = '<svg viewBox="0 0 22 30" aria-hidden="true"><path d="M2.5 3.5q0-2 2-2h13q2 0 2 2v24.2l-7.6-6.2q-.9-.7-1.8 0L2.5 27.7z"/></svg>';
+      const sync = () => {
+        const on = isSaved(e.id);
+        save.setAttribute("aria-pressed", String(on));
+        save.setAttribute("aria-label", (on ? "unsave " : "save ") + e.title);
+        save.title = on ? (removable ? "remove from saved" : "saved") : "save for later";
+      };
+      save.onclick = () => { toggleSaved(e); sync(); };
+      sync();
+      actions.append(save);
+
+      const li = el("li", { className: "ep" + (playing && playing.id === e.id ? " playing" : "") }, img, body, actions);
+      li.dataset.id = e.id;
+      return li;
+    }
+
+    /* ---------- listening ---------- */
+
+    function play(e) {
+      const audio = $("audio");
+      playing = e;
+      $("player").hidden = false;
+      $("np-art").src = e.art;
+      $("np-title").textContent = e.title;
+      $("np-show").textContent = e.show;
+      audio.src = e.audio;
+      audio.play().catch(() => {});
+      markPlaying();
+    }
+
+    function markPlaying() {
+      document.querySelectorAll(".ep").forEach((li) => {
+        const on = !!playing && li.dataset.id === playing.id;
+        li.classList.toggle("playing", on);
+        const b = li.querySelector(".play");
+        if (b) b.textContent = on ? "playing" : "▶ listen";
+      });
+    }
+
+    // some feeds won't play outside their own app; send people there instead
+    $("audio").addEventListener("error", () => {
+      if (!playing || !$("audio").getAttribute("src")) return;
+      const show = $("np-show");
+      show.textContent = "This one won't play here. ";
+      show.append(el("a", { href: playing.url, target: "_blank", rel: "noopener noreferrer", textContent: "Listen on Apple Podcasts" }));
+    });
+
+    $("np-close").onclick = () => {
+      const audio = $("audio");
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+      playing = null;
+      $("player").hidden = true;
+      markPlaying();
+    };
+
+    /* ---------- saved ----------
+       kept in this browser only, like the original's saved reading page */
+
+    const SAVED_KEY = "musictalk-saved";
+    const savedList = () => store.get(SAVED_KEY) || [];
+    const isSaved = (id) => savedList().some((s) => s.id === id);
+
+    function toggleSaved(e) {
+      const list = savedList();
+      const i = list.findIndex((s) => s.id === e.id);
+      if (i >= 0) list.splice(i, 1);
+      else list.unshift({ ...e });
+      store.set(SAVED_KEY, list);
+      renderSaved();
+    }
+
+    function renderSaved() {
+      const list = savedList();
+      $("saved-count").textContent = list.length;
+      $("saved-empty").hidden = list.length > 0;
+      const ol = $("saved-list");
+      ol.innerHTML = "";
+      list.forEach((e) => ol.append(episodeRow(e, { removable: true })));
+    }
+
+    function showTab(name) {
+      document.querySelectorAll(".tabs .btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tab === name)));
+      $("feed").hidden = name !== "feed";
+      $("saved").hidden = name !== "saved";
+      if (name === "saved") renderSaved();
+      else renderFeed();
+    }
+
+    document.querySelectorAll(".tabs .btn").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
+    $("show-all").onclick = () => setFilter(null);
+
+    let kind = "all";
+    document.querySelectorAll(".kinds button").forEach((b) => (b.onclick = () => {
+      kind = b.dataset.kind;
+      document.querySelectorAll(".kinds button").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+      renderFeed();
+    }));
+
+    /* ---------- start ---------- */
+
+    async function start() {
+      renderSaved();
+      if (location.hash === "#refresh") return signIn();
+      try {
+        const access = await finishSignIn();
+        if (access) {
+          await refresh(access);
+          artists = MINE[span];
+        }
+      } catch (e) {
+        if (e.message !== "access_denied") notice("Couldn't refresh from Spotify (" + e.message + "). The lists on the page are unchanged.");
+      }
+      renderWho();
+      loadAll();
+    }
+
+    start();
+  </script>
+</body>
+
+</html>

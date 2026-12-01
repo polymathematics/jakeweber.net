@@ -159,7 +159,7 @@ const projectDetails = {
   "sixteen": {
     title: "MusicTalk",
     description: "Link your Spotify, get interviews and articles from your favorite artists.",
-    link: "https://musictalk.replit.app/"
+    link: "/musictalk.html"
   }
 };
 
