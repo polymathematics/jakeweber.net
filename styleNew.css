@@ -1184,6 +1184,17 @@ body.projects {
   padding: 26px 28px;
 }
 
+/* the intro is only a heading and a few lines a side, so it runs shallower
+   than the panel below and gets the projects up the page sooner */
+.projects-intro {
+  padding-top: 18px;
+  padding-bottom: 20px;
+}
+
+.projects-intro h2 {
+  margin-bottom: 8px;
+}
+
 .projects-intro-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1204,7 +1215,7 @@ body.projects {
 .projects-elsewhere {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 8px;
 }
 
 .projects-elsewhere h2 {
