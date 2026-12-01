@@ -13,6 +13,7 @@ Jake Weber's personal website. 2026 version. A simplified and trimmed back versi
 | `crossframe.html` | the weekly crossframe puzzle — **generated**, see below |
 | `payphone.html` | the internet payphone — dial a listing, press `*`, land on that page. Listings are the `DIRECTORY` list in the page's script; each number is what its word spells on the keypad. Images live in `images/payphone/` |
 | `hovertone.html` | the hovertone — four columns of recorded loops played by moving the mouse over them, high notes above the dashed line, low below; run over the footer to stop. Recordings in `audio/hovertone/`, cursor in `images/hovertone/`. It fetches its audio, so test it through a local server, not off disk |
+| `ipodify.html` | iPodify — my favorite music right now on a first-generation iPod, with a working click wheel. The favorites are written into the page's `FAVORITES` list. A visitor can connect their own Spotify (PKCE sign-in, no secret) to see their top artists and songs instead; Spotify only allows that from addresses listed on the app in its developer dashboard, and while the app is in development mode only from accounts added there. Chicago is `fonts/ChicagoFLF.ttf` |
 | `membership/index.html` | membership, served at `/membership` |
 | `projects/index.html` | projects, served at `/projects` |
 | `essays/essays.html` | the writing archive — **generated**, see below |

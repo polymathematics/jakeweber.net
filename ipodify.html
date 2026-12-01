@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:site" content="@onlyfootnotes">
+  <meta name="twitter:title" content="iPodify">
+  <meta name="twitter:description" content="some of my favorite music right now, on a first-generation iPod.">
+  <meta name="og:description" content="some of my favorite music right now, on a first-generation iPod.">
+  <link rel="shortcut icon" type="image/x-icon" href="images/shortcut.png">
+  <title>iPodify — jake weber</title>
+  <!-- like the payphone and the hovertone, iPodify carries its own styles
+       rather than borrowing styleNew.css. Chicago is ChicagoFLF, Robin
+       Casady's free recreation of the original iPod's typeface -->
+  <style>
+    @font-face {
+      font-family: "ChicagoFLF";
+      src: url(fonts/ChicagoFLF.ttf) format("truetype");
+      font-display: swap;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100dvh;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #fff;
+      color: #0b0b0b;
+      font-family: "Myriad Pro", "Myriad Set Pro", -apple-system, "Helvetica Neue", Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      margin: 28px 16px 22px;
+      color: #15d115;
+      font-size: 28px;
+      font-weight: 400;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-bottom: 56px;
+    }
+
+    /* ---------- the iPod ----------
+       a first-generation iPod, drawn rather than photographed so the
+       screen and the wheel can be the real controls */
+
+    .ipod {
+      position: relative;
+      width: 300px;
+      height: 490px;
+      border-radius: 34px;
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.95) 0 30%, rgba(255, 255, 255, 0) 60%),
+        linear-gradient(180deg, #fbfbfb, #eceeef 70%, #e2e4e6);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.06),
+        0 0 0 1px #d3d6d9,
+        /* the chrome back, just showing round the edge */
+        0 0 0 4px #c9ccd0,
+        0 0 0 5px #9da2a8,
+        0 22px 40px rgba(0, 0, 0, 0.16);
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* ---------- the screen ---------- */
+
+    .screen {
+      position: absolute;
+      top: 28px;
+      left: 36px;
+      width: 228px;
+      height: 172px;
+      overflow: hidden;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #d6dbd3, #c9cfc6);
+      box-shadow:
+        inset 0 0 0 2px #6b6f73,
+        inset 0 2px 6px rgba(0, 0, 0, 0.35);
+      font-family: "ChicagoFLF", "Chicago", Charcoal, Geneva, sans-serif;
+      font-size: 12px;
+      color: #111;
+    }
+
+    .bar {
+      position: relative;
+      height: 21px;
+      margin: 0 6px;
+      border-bottom: 1px solid #111;
+      text-align: center;
+      line-height: 22px;
+    }
+
+    .bar .playing {
+      position: absolute;
+      left: 0;
+      top: 0;
+      font-size: 9px;
+      visibility: hidden;
+    }
+
+    .bar .playing.on {
+      visibility: visible;
+    }
+
+    .bar .battery {
+      position: absolute;
+      right: 2px;
+      top: 7px;
+      width: 18px;
+      height: 8px;
+      border: 1px solid #111;
+      background: linear-gradient(90deg, #111 0 70%, transparent 70%);
+    }
+
+    .bar .battery::after {
+      content: "";
+      position: absolute;
+      right: -3px;
+      top: 2px;
+      width: 2px;
+      height: 3px;
+      background: #111;
+    }
+
+    .view {
+      position: absolute;
+      top: 24px;
+      left: 4px;
+      right: 4px;
+      bottom: 4px;
+    }
+
+    .view.in-left { animation: in-left 0.18s ease-out; }
+    .view.in-right { animation: in-right 0.18s ease-out; }
+
+    @keyframes in-left { from { transform: translateX(100%); } }
+    @keyframes in-right { from { transform: translateX(-100%); } }
+
+    .rows {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .rows li {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      padding: 0 6px;
+      cursor: pointer;
+    }
+
+    .rows li span {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .rows li b {
+      font-weight: normal;
+    }
+
+    .rows li.sel {
+      background: #1b1d1f;
+      color: #e4e8e1;
+    }
+
+    /* the scroll bar the iPod showed down the right of a long list */
+    .scroll {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      border: 1px solid #111;
+      display: none;
+    }
+
+    .scroll.on {
+      display: block;
+    }
+
+    .scroll i {
+      position: absolute;
+      left: 0;
+      right: 0;
+      background: #111;
+    }
+
+    .scroll.on ~ .rows li {
+      margin-right: 8px;
+    }
+
+    /* now playing, and the other one-thing screens */
+    .card {
+      padding: 6px 8px 0;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .card .count {
+      text-align: left;
+      font-size: 10px;
+      margin-bottom: 8px;
+    }
+
+    .card .line {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .card .wrap {
+      white-space: normal;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .card .progress {
+      height: 8px;
+      margin: 12px 4px 3px;
+      border: 1px solid #111;
+    }
+
+    .card .times {
+      display: flex;
+      justify-content: space-between;
+      margin: 0 4px;
+      font-size: 10px;
+    }
+
+    .card .hint {
+      margin-top: 10px;
+      font-size: 10px;
+    }
+
+    /* ---------- the click wheel ---------- */
+
+    .wheel {
+      position: absolute;
+      left: 52px;
+      top: 248px;
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, #fdfdfd, #e9ebed 70%);
+      box-shadow:
+        inset 0 0 0 1px #cfd3d7,
+        inset 0 2px 4px rgba(0, 0, 0, 0.08);
+      cursor: grab;
+    }
+
+    .wheel.turning {
+      cursor: grabbing;
+    }
+
+    .wheel .label {
+      position: absolute;
+      color: #9da3a9;
+      font: 11px/1 "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+    }
+
+    .wheel .menu { top: 14px; left: 0; right: 0; text-align: center; }
+    .wheel .prev { left: 16px; top: 50%; margin-top: -6px; }
+    .wheel .next { right: 16px; top: 50%; margin-top: -6px; }
+    .wheel .play { bottom: 14px; left: 0; right: 0; text-align: center; }
+
+    .center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 72px;
+      height: 72px;
+      margin: -36px 0 0 -36px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 30%, #ffffff, #e6e8ea);
+      box-shadow:
+        0 0 0 1px #cfd3d7,
+        0 2px 3px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+    }
+
+    .center:active {
+      background: radial-gradient(circle at 50% 30%, #f1f2f3, #dcdee1);
+    }
+
+    .ipod :focus-visible {
+      outline: 2px solid #15d115;
+      outline-offset: 2px;
+    }
+
+    /* ---------- around it ---------- */
+
+    .stage > div {
+      width: 300px;
+    }
+
+    .help {
+      margin: 18px 0 0;
+      color: #8a8f94;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .logo {
+      position: fixed;
+      right: 3%;
+      bottom: 3%;
+      margin: 0;
+      font-family: "ChicagoFLF", "Chicago", Geneva, sans-serif;
+      font-size: 11px;
+    }
+
+    .logo a {
+      color: inherit;
+    }
+
+    @media (max-height: 760px) {
+      h1 { margin: 16px 16px 12px; font-size: 22px; }
+      .ipod { zoom: 0.86; }
+    }
+
+    @media (max-width: 420px) {
+      h1 { font-size: 22px; }
+      .logo { position: static; margin: 0 0 16px; }
+      .stage { padding-bottom: 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .view.in-left,
+      .view.in-right {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <h1 id="greeting">Hello, here is some of my favorite music right now.</h1>
+
+  <div class="stage">
+    <div>
+      <div class="ipod" id="ipod">
+        <div class="screen" id="screen" role="application" aria-label="iPod screen" tabindex="0">
+          <div class="bar">
+            <span class="playing" id="playing-icon">▶</span>
+            <span id="title">iPod</span>
+            <i class="battery"></i>
+          </div>
+          <div class="view" id="view"></div>
+        </div>
+
+        <div class="wheel" id="wheel">
+          <span class="label menu">MENU</span>
+          <span class="label prev">◀◀</span>
+          <span class="label next">▶▶</span>
+          <span class="label play">▶ ❚❚</span>
+          <button class="center" id="center" type="button" aria-label="select"></button>
+        </div>
+      </div>
+      <p class="help">turn the wheel or scroll · click the middle to choose · menu to go back</p>
+    </div>
+  </div>
+
+  <p class="logo">iPodify — powered by the <a href="https://www.spotify.com" target="_blank" rel="noopener noreferrer">Spotify</a> API</p>
+
+  <script>
+    /* ---------- the music ---------- */
+
+    // what the iPod shows until a visitor connects their own Spotify: my
+    // favorites right now. the artists are the five the original iPodify
+    // was built around; the songs are each one's most played, with their
+    // real Spotify links. albums open a Spotify search, so they can't break
+    const spotify = (kind, id) => `https://open.spotify.com/${kind}/${id}`;
+    const search = (q) => `https://open.spotify.com/search/${encodeURIComponent(q)}`;
+
+    const FAVORITES = {
+      owner: "jake",
+      artists: [
+        { name: "Destroyer", url: spotify("artist", "22ojy4H4ZVpowC4lRRC8In") },
+        { name: "Dr. Dog", url: spotify("artist", "4mLJ3XfOM5FPjSAWdQ2Jk7") },
+        { name: "Freak Slug", url: spotify("artist", "5wk7sY8GIg5ihSI09EbWeS") },
+        { name: "Kurt Vile", url: spotify("artist", "5gspAQIAH8nJUrMYgXjCJ2") },
+        { name: "Michael Nau", url: spotify("artist", "1VfgWum48nwYJcCfdPwWgs") },
+      ],
+      songs: [
+        { name: "Kaputt", artist: "Destroyer", album: "Kaputt", ms: 377973, url: spotify("track", "4rs8c7RMGmy91nUWxqoMwT") },
+        { name: "Where'd All the Time Go?", artist: "Dr. Dog", album: "Shame, Shame", ms: 234800, url: spotify("track", "0UV5zxRMz6AO4ZwUOZNIKI") },
+        { name: "Radio", artist: "Freak Slug", ms: 191527, url: spotify("track", "1gyIYA98zceKTnjISviYRz") },
+        { name: "Pretty Pimpin", artist: "Kurt Vile", album: "b'lieve i'm goin down...", ms: 298760, url: spotify("track", "47cNDW1xyM03mT2kseO41a") },
+        { name: "I Root", artist: "Michael Nau", ms: 138097, url: spotify("track", "7opFLwPI53eORdmxyv7Y3f") },
+        { name: "Tinseltown Swimming in Blood", artist: "Destroyer", album: "ken", ms: 286027, url: spotify("track", "0ZcdLV080ZTqh5BTg2MgiD") },
+        { name: "The Breeze", artist: "Dr. Dog", album: "Fate", ms: 239093, url: spotify("track", "3EN4LzHTjEDHt4s5n3Fix5") },
+        { name: "Care", artist: "Freak Slug", ms: 169847, url: spotify("track", "3MklLppNRhuAupVGO3uNW2") },
+        { name: "Wakin on a Pretty Day", artist: "Kurt Vile", album: "Wakin on a Pretty Daze", ms: 570733, url: spotify("track", "4cCoZML1dPIQxNjOwDmJGf") },
+        { name: "Love Survive", artist: "Michael Nau", ms: 168345, url: spotify("track", "50Hylr3XgpE10oDIahc6Cm") },
+      ],
+      albums: [
+        { name: "Kaputt", artist: "Destroyer", url: search("Kaputt Destroyer") },
+        { name: "ken", artist: "Destroyer", url: search("ken Destroyer") },
+        { name: "Shame, Shame", artist: "Dr. Dog", url: search("Shame, Shame Dr. Dog") },
+        { name: "Fate", artist: "Dr. Dog", url: search("Fate Dr. Dog") },
+        { name: "Smoke Ring for My Halo", artist: "Kurt Vile", url: search("Smoke Ring for My Halo Kurt Vile") },
+        { name: "b'lieve i'm goin down...", artist: "Kurt Vile", url: search("b'lieve i'm goin down Kurt Vile") },
+        { name: "Mowing", artist: "Michael Nau", url: search("Mowing Michael Nau") },
+        { name: "Some Twist", artist: "Michael Nau", url: search("Some Twist Michael Nau") },
+      ],
+    };
+
+    let library = FAVORITES;
+    let theirs = null;
+
+    /* ---------- Spotify ----------
+       a visitor can swap my favorites for their own top artists and songs.
+       this is Spotify's PKCE sign-in, which needs no secret, so it runs
+       entirely in the page. Spotify only sends people back to addresses
+       listed on the app in its developer dashboard, so this page's address
+       has to be one of them */
+
+    const CLIENT_ID = "0998ec4153284204a101794bd288afe5";
+    const REDIRECT = location.origin + location.pathname;
+    const TOKEN_KEY = "ipodify-token";
+
+    const store = {
+      get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+      drop(k) { try { localStorage.removeItem(k); } catch (e) {} },
+    };
+
+    const base64url = (bytes) =>
+      btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
+    async function connect() {
+      const verifier = base64url(crypto.getRandomValues(new Uint8Array(64)));
+      const state = base64url(crypto.getRandomValues(new Uint8Array(16)));
+      const challenge = base64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+      sessionStorage.setItem("ipodify-verifier", verifier);
+      sessionStorage.setItem("ipodify-state", state);
+      location.assign("https://accounts.spotify.com/authorize?" + new URLSearchParams({
+        response_type: "code",
+        client_id: CLIENT_ID,
+        scope: "user-top-read",
+        redirect_uri: REDIRECT,
+        code_challenge_method: "S256",
+        code_challenge: challenge,
+        state,
+      }));
+    }
+
+    async function tokenRequest(params) {
+      const res = await fetch("https://accounts.spotify.com/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ client_id: CLIENT_ID, ...params }),
+      });
+      if (!res.ok) throw new Error("token " + res.status);
+      const data = await res.json();
+      const token = {
+        access: data.access_token,
+        refresh: data.refresh_token || (store.get(TOKEN_KEY) || {}).refresh,
+        expires: Date.now() + (data.expires_in - 60) * 1000,
+      };
+      store.set(TOKEN_KEY, token);
+      return token;
+    }
+
+    // coming back from Spotify's sign-in page with a code to trade in
+    async function finishSignIn() {
+      const params = new URLSearchParams(location.search);
+      if (!params.has("code") && !params.has("error")) return null;
+      history.replaceState(null, "", location.pathname);
+      if (params.get("error")) throw new Error(params.get("error"));
+      if (params.get("state") !== sessionStorage.getItem("ipodify-state")) throw new Error("state mismatch");
+      return tokenRequest({
+        grant_type: "authorization_code",
+        code: params.get("code"),
+        redirect_uri: REDIRECT,
+        code_verifier: sessionStorage.getItem("ipodify-verifier"),
+      });
+    }
+
+    async function currentToken() {
+      const token = store.get(TOKEN_KEY);
+      if (!token) return null;
+      if (Date.now() < token.expires) return token;
+      if (!token.refresh) return null;
+      return tokenRequest({ grant_type: "refresh_token", refresh_token: token.refresh });
+    }
+
+    async function api(path, token) {
+      const res = await fetch("https://api.spotify.com/v1" + path, {
+        headers: { Authorization: "Bearer " + token.access },
+      });
+      if (!res.ok) {
+        const err = new Error("api " + res.status);
+        err.status = res.status;
+        throw err;
+      }
+      return res.json();
+    }
+
+    async function loadTheirs(token) {
+      const [artists, tracks] = await Promise.all([
+        api("/me/top/artists?limit=15&time_range=short_term", token),
+        api("/me/top/tracks?limit=25&time_range=short_term", token),
+      ]);
+      const songs = tracks.items.map((t) => ({
+        name: t.name,
+        artist: t.artists.map((a) => a.name).join(", "),
+        album: t.album.name,
+        ms: t.duration_ms,
+        url: t.external_urls.spotify,
+      }));
+      const albums = [];
+      const seen = new Set();
+      for (const t of tracks.items) {
+        if (seen.has(t.album.id)) continue;
+        seen.add(t.album.id);
+        albums.push({ name: t.album.name, artist: t.album.artists.map((a) => a.name).join(", "), url: t.album.external_urls.spotify });
+      }
+      return {
+        owner: "you",
+        artists: artists.items.map((a) => ({ name: a.name, url: a.external_urls.spotify })),
+        songs,
+        albums,
+      };
+    }
+
+    function disconnect() {
+      store.drop(TOKEN_KEY);
+      theirs = null;
+      useLibrary(FAVORITES);
+      home();
+    }
+
+    /* ---------- screens ----------
+       the iPod is a stack of screens. a list screen has rows and a
+       highlighted one; a card screen shows one thing, like now playing */
+
+    const view = document.getElementById("view");
+    const titleEl = document.getElementById("title");
+    const ROWS = 6;
+
+    let stack = [];
+    let queue = null;
+
+    const fmt = (ms) => {
+      const s = Math.round(ms / 1000);
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    };
+
+    const open = (url) => window.open(url, "_blank", "noopener");
+
+    function list(title, rows) {
+      return { kind: "list", title, rows, sel: 0, top: 0 };
+    }
+
+    function songRows(songs) {
+      return songs.map((s, i) => ({ label: s.name, go: () => nowPlaying(songs, i) }));
+    }
+
+    function mainMenu() {
+      const rows = [
+        { label: "Artists", more: true, go: () => push(list("Artists", library.artists.map((a) => ({ label: a.name, more: true, go: () => artist(a) })))) },
+        { label: "Songs", more: true, go: () => push(list("Songs", songRows(library.songs))) },
+        { label: "Albums", more: true, go: () => push(list("Albums", library.albums.map((a) => ({ label: a.name, more: true, go: () => album(a) })))) },
+        { label: "Playlists", more: true, go: playlists },
+        { label: "Shuffle Songs", go: shuffle },
+      ];
+      if (queue) rows.push({ label: "Now Playing", more: true, go: () => push(playingCard()) });
+      rows.push({ label: theirs ? "Spotify" : "Connect Spotify", more: true, go: spotifyMenu });
+      return list("iPod", rows);
+    }
+
+    function artist(a) {
+      const songs = library.songs.filter((s) => s.artist.split(", ").includes(a.name));
+      push(list(a.name, [
+        ...songRows(songs),
+        { label: "Open in Spotify", ext: true, go: () => open(a.url) },
+      ]));
+    }
+
+    function album(a) {
+      push({ kind: "card", title: "Albums", lines: [a.name, a.artist], hint: "● opens it on Spotify", go: () => open(a.url) });
+    }
+
+    function playlists() {
+      const rows = [{ label: "Jake's Favorites", more: true, go: () => push(list("Jake's Favorites", songRows(FAVORITES.songs))) }];
+      if (theirs) rows.push({ label: "Your Top Songs", more: true, go: () => push(list("Your Top Songs", songRows(theirs.songs))) });
+      push(list("Playlists", rows));
+    }
+
+    function shuffle() {
+      const songs = [...library.songs];
+      for (let i = songs.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [songs[i], songs[j]] = [songs[j], songs[i]];
+      }
+      nowPlaying(songs, 0);
+    }
+
+    function spotifyMenu() {
+      if (!theirs) {
+        push({
+          kind: "card",
+          title: "Spotify",
+          wrap: "Swap my favorites for your own top artists and songs.",
+          hint: "● connects your Spotify",
+          go: connect,
+        });
+        return;
+      }
+      push(list("Spotify", [
+        library === theirs
+          ? { label: "Show Jake's Music", go: () => { useLibrary(FAVORITES); home(); } }
+          : { label: "Show My Music", go: () => { useLibrary(theirs); home(); } },
+        { label: "Disconnect", go: disconnect },
+      ]));
+    }
+
+    function nowPlaying(songs, i) {
+      queue = { songs, i };
+      document.getElementById("playing-icon").classList.add("on");
+      push(playingCard());
+    }
+
+    function playingCard() {
+      return { kind: "playing", title: "Now Playing" };
+    }
+
+    function message(title, text) {
+      push({ kind: "card", title, wrap: text, hint: "menu goes back" });
+    }
+
+    function useLibrary(lib) {
+      library = lib;
+      document.getElementById("greeting").textContent = lib === FAVORITES
+        ? "Hello, here is some of my favorite music right now."
+        : "Hello, here is some of your favorite music right now.";
+    }
+
+    /* ---------- drawing ---------- */
+
+    function render(dir) {
+      const s = stack[stack.length - 1];
+      titleEl.textContent = s.title;
+      view.className = "view" + (dir ? " in-" + dir : "");
+      view.innerHTML = "";
+
+      if (s.kind === "list") {
+        if (s.sel < s.top) s.top = s.sel;
+        if (s.sel >= s.top + ROWS) s.top = s.sel - ROWS + 1;
+
+        const bar = document.createElement("div");
+        bar.className = "scroll" + (s.rows.length > ROWS ? " on" : "");
+        if (s.rows.length > ROWS) {
+          const thumb = document.createElement("i");
+          thumb.style.top = (s.top / s.rows.length) * 100 + "%";
+          thumb.style.height = (ROWS / s.rows.length) * 100 + "%";
+          bar.append(thumb);
+        }
+
+        const ul = document.createElement("ul");
+        ul.className = "rows";
+        ul.setAttribute("role", "listbox");
+        s.rows.slice(s.top, s.top + ROWS).forEach((row, k) => {
+          const i = s.top + k;
+          const li = document.createElement("li");
+          li.setAttribute("role", "option");
+          li.setAttribute("aria-selected", String(i === s.sel));
+          if (i === s.sel) li.className = "sel";
+          const label = document.createElement("span");
+          label.textContent = row.label;
+          li.append(label);
+          if (row.more || row.ext) {
+            const b = document.createElement("b");
+            b.textContent = row.ext ? "↗" : ">";
+            li.append(b);
+          }
+          li.addEventListener("click", () => {
+            s.sel = i;
+            select();
+          });
+          ul.append(li);
+        });
+        view.append(bar, ul);
+        return;
+      }
+
+      const card = document.createElement("div");
+      card.className = "card";
+
+      if (s.kind === "playing") {
+        const song = queue.songs[queue.i];
+        const add = (cls, text) => {
+          const d = document.createElement("div");
+          d.className = cls;
+          d.textContent = text;
+          card.append(d);
+        };
+        add("count", `${queue.i + 1} of ${queue.songs.length}`);
+        add("line", song.name);
+        add("line", song.artist);
+        if (song.album) add("line", song.album);
+        const progress = document.createElement("div");
+        progress.className = "progress";
+        card.append(progress);
+        const times = document.createElement("div");
+        times.className = "times";
+        times.innerHTML = `<span>0:00</span><span>-${fmt(song.ms)}</span>`;
+        card.append(times);
+        add("hint", "● plays it on Spotify");
+      } else {
+        for (const line of s.lines || []) {
+          const d = document.createElement("div");
+          d.className = "line";
+          d.textContent = line;
+          card.append(d);
+        }
+        if (s.wrap) {
+          const d = document.createElement("div");
+          d.className = "wrap";
+          d.textContent = s.wrap;
+          card.append(d);
+        }
+        if (s.hint) {
+          const d = document.createElement("div");
+          d.className = "hint";
+          d.textContent = s.hint;
+          card.append(d);
+        }
+      }
+      view.append(card);
+    }
+
+    function push(screen) {
+      stack.push(screen);
+      render("left");
+    }
+
+    function back() {
+      if (stack.length < 2) return;
+      stack.pop();
+      // the main menu grows a Now Playing row once something's chosen
+      if (stack.length === 1) stack[0] = Object.assign(mainMenu(), { sel: stack[0].sel, top: stack[0].top });
+      render("right");
+    }
+
+    function home(dir = "right") {
+      stack = [mainMenu()];
+      render(dir);
+    }
+
+    /* ---------- the controls ---------- */
+
+    function move(d) {
+      const s = stack[stack.length - 1];
+      if (s.kind !== "list") return;
+      const next = Math.max(0, Math.min(s.rows.length - 1, s.sel + d));
+      if (next === s.sel) return;
+      s.sel = next;
+      tick();
+      render();
+    }
+
+    function select() {
+      const s = stack[stack.length - 1];
+      if (s.kind === "list") s.rows[s.sel].go();
+      else if (s.kind === "playing") open(queue.songs[queue.i].url);
+      else if (s.go) s.go();
+    }
+
+    function skip(d) {
+      if (!queue) return;
+      const s = stack[stack.length - 1];
+      queue.i = (queue.i + d + queue.songs.length) % queue.songs.length;
+      if (s.kind === "playing") render();
+    }
+
+    function playPause() {
+      if (!queue) return;
+      const s = stack[stack.length - 1];
+      if (s.kind === "playing") open(queue.songs[queue.i].url);
+      else push(playingCard());
+    }
+
+    // the wheel's tick: a tiny click for every step, the way the real
+    // one clicked under your thumb
+    let audio;
+    function tick() {
+      try {
+        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+        const t = audio.currentTime;
+        const o = audio.createOscillator();
+        const g = audio.createGain();
+        o.frequency.value = 2200;
+        g.gain.setValueAtTime(0.05, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.012);
+        o.connect(g).connect(audio.destination);
+        o.start(t);
+        o.stop(t + 0.015);
+      } catch (e) {}
+    }
+
+    // turning the wheel: every 22 degrees of travel is one step. a press on
+    // the ring that doesn't turn it is a button: menu at the top, back and
+    // forward at the sides, play at the bottom
+    const wheel = document.getElementById("wheel");
+    const STEP = 22;
+    let turn = null;
+
+    const angleAt = (e) => {
+      const r = wheel.getBoundingClientRect();
+      return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+    };
+
+    wheel.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".center")) return;
+      wheel.setPointerCapture(e.pointerId);
+      wheel.classList.add("turning");
+      const a = angleAt(e);
+      turn = { start: a, last: a, acc: 0, travel: 0 };
+    });
+
+    wheel.addEventListener("pointermove", (e) => {
+      if (!turn) return;
+      const a = angleAt(e);
+      let d = a - turn.last;
+      if (d > 180) d -= 360;
+      if (d < -180) d += 360;
+      turn.last = a;
+      turn.acc += d;
+      turn.travel += Math.abs(d);
+      while (turn.acc >= STEP) { move(1); turn.acc -= STEP; }
+      while (turn.acc <= -STEP) { move(-1); turn.acc += STEP; }
+    });
+
+    const endTurn = () => {
+      if (!turn) return;
+      const t = turn;
+      turn = null;
+      wheel.classList.remove("turning");
+      if (t.travel > 8) return;
+      const a = t.start;
+      if (a > -135 && a < -45) back();
+      else if (a >= 45 && a <= 135) playPause();
+      else if (a > -45 && a < 45) skip(1);
+      else skip(-1);
+    };
+    wheel.addEventListener("pointerup", endTurn);
+    wheel.addEventListener("pointercancel", () => { turn = null; wheel.classList.remove("turning"); });
+
+    document.getElementById("center").addEventListener("click", select);
+
+    // a trackpad or mouse wheel scrolls the list too
+    let wheelAcc = 0;
+    document.getElementById("ipod").addEventListener("wheel", (e) => {
+      e.preventDefault();
+      wheelAcc += e.deltaY;
+      while (wheelAcc >= 40) { move(1); wheelAcc -= 40; }
+      while (wheelAcc <= -40) { move(-1); wheelAcc += 40; }
+    }, { passive: false });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const keys = {
+        ArrowDown: () => move(1),
+        ArrowUp: () => move(-1),
+        ArrowRight: select,
+        Enter: select,
+        ArrowLeft: back,
+        Escape: back,
+        Backspace: back,
+        " ": playPause,
+      };
+      if (!keys[e.key]) return;
+      if (e.key === "Enter" && e.target.closest && e.target.closest("button, a")) return;
+      e.preventDefault();
+      keys[e.key]();
+    });
+
+    /* ---------- starting up ---------- */
+
+    home(null);
+
+    (async () => {
+      try {
+        const token = (await finishSignIn()) || (await currentToken());
+        if (!token) return;
+        theirs = await loadTheirs(token);
+        useLibrary(theirs);
+        home(null);
+      } catch (err) {
+        store.drop(TOKEN_KEY);
+        // turning down Spotify's permission screen isn't a failure
+        if (err.message === "access_denied") return;
+        // Spotify keeps apps in development mode to a list of named
+        // accounts, and turns everyone else away with a 403
+        message("Spotify", err.status === 403
+          ? "Spotify didn't let this account in. For now it only works for accounts I've added. Here's my music instead."
+          : "Couldn't connect to Spotify. Here's my music instead.");
+      }
+    })();
+  </script>
+</body>
+
+</html>

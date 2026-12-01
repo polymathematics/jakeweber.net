@@ -139,7 +139,7 @@ const projectDetails = {
   "ten": {
     title: "iPodify",
     description: "Turn your Spotify into a generation one iPod user interface.",
-    link: "https://ipodify-polymathematics.replit.app/"
+    link: "/ipodify.html"
   },
   "eleven": {
     title: "The Hovertone",
