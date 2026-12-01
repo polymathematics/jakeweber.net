@@ -44,6 +44,7 @@ columns.classList.add(...spot);
 
 function place(){
 columns.classList.remove(...ALL);
+document.documentElement.classList.remove("home-scrolls");
 if (!desktop.matches) return;
 let best = null;
 let bestHeight = Infinity;
@@ -58,6 +59,8 @@ bestHeight = height;
 }
 }
 apply(best);
+// tells the right panel to stop spreading its lists down the extra height
+document.documentElement.classList.add("home-scrolls");
 }
 
 place();
