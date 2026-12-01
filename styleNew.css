@@ -341,6 +341,12 @@ html:has(.potd-lightbox[open]) {
   line-height: 1.5;
 }
 
+/* about's paragraphs used to be spaced by a <br>, a whole blank line; this is
+   a bit over half of one */
+.block.about p + p {
+  margin-top: 0.8em;
+}
+
 ul {
   margin: 0;
   padding-left: 18px;
@@ -1935,6 +1941,29 @@ body.is-spilled {
    re-appends the photo to .left-columns whenever a window grows back past the
    mobile breakpoint */
 @media (min-width: 1161px) {
+  /* the home page fills the window exactly on a tall screen, but a laptop
+     window is wide enough for this layout and too short for the work list,
+     the ad and the shortcuts row. rather than let them run into each other
+     the page grows past the window there and scrolls a little. only the
+     home page has .left-columns; the consulting and yearbook pages keep
+     their fixed height */
+  html:has(.left-columns),
+  html:has(.left-columns) body {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  /* without a fixed height the page's top margin would collapse through body
+     and push it 12px past the window, so a tall screen would scroll too */
+  html:has(.left-columns) body {
+    display: flow-root;
+  }
+
+  .page:has(.left-columns) {
+    height: auto;
+    min-height: calc(100dvh - 24px);
+  }
+
   /* the columns take the rest of the panel down to the shortcuts row, so the
      second row is all the empty space under the work list, and the ad sits
      in the middle of it rather than hard up against the last link */
