@@ -1964,6 +1964,18 @@ body.is-spilled {
     min-height: calc(100dvh - 24px);
   }
 
+  /* the right column spaces its lists across its whole height, so if it
+     stretched with the left it would open up big gaps. it keeps the height it
+     has when the page fits the window (all of it below the 12px margin, 28px
+     header and 16px gap) and stays put while the left side scrolls, so the
+     two bottoms meet when the scroll ends */
+  .layout:has(.left-columns) > .right-column {
+    align-self: start;
+    position: sticky;
+    top: 56px;
+    height: calc(100dvh - 68px);
+  }
+
   /* the columns take the rest of the panel down to the shortcuts row, so the
      second row is all the empty space under the work list, and the ad sits
      in the middle of it rather than hard up against the last link */
